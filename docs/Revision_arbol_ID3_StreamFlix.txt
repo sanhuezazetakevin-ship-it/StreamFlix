@@ -1,0 +1,176 @@
+REVISION DEL ARBOL ID3 - StreamFlix (1000 REGISTROS, CON PODA Y PRUEBA)
+=======================================================================
+
+Generado: 22 nov 2026
+VERSION VIGENTE: 1000 registros, con poda y division 800/200.
+Este archivo sustituye a la explicacion anterior, que defendia una tabla
+de 10 filas. La guia del SENATI pide HACER entropia, no usar 10 filas,
+asi que el arbol se entrena con los 1000 registros reales generados en
+interacciones.csv. Todo lo que aqui aparece sale de PracticaID3.java.
+Las menciones a 10 filas mas adelante solo senalan cifras DESCARTADAS;
+no describen el dataset usado en esta version.
+
+
+1. DATASET REAL
+---------------
+1000 filas de interacciones.csv cruzadas con usuarios.csv,
+peliculas.csv y preferencias.csv.
+
+  396 Recomendar (visto y calificacion 4 o 5, segun Interaccion.esPositiva)
+  604 No recomendar (sin calificacion, 0, 1, 2 o 3)
+  H(S) = 0.968563 bits -> 0.9686 (0.97 al redondear)
+
+De las 604 filas negativas, 112 no tienen calificacion (pelicula no vista).
+Se cuentan como No recomendar para conservar los 1000 registros. No haber
+visto una pelicula no demuestra que no debiera recomendarse: es una decision
+del ejercicio, no una equivalencia semantica. Sin esas filas, el balance
+quedaria en 396/888 (44.6 %) y 492/888 (55.4 %).
+
+Predictores usados: edad, genero_pelicula, duracion,
+coincide_genero y actor_favorito_presente.
+
+Reglas de derivacion:
+  edad           <13 Nino, 13-16 Adolescente, >=17 Adulto
+  duracion       <100 min Corta, 100-119 Media, >=120 Larga
+  coincide_genero   SI si el genero de la pelicula es el favorito del usuario
+  actor_favorito    SI si el actor favorito esta en el reparto
+
+El perfil (genero y actor favoritos) se calcula POR FILA con leave one
+out: se usan las demas interacciones del usuario, sin la fila actual.
+Asi la calificacion de una fila no puede filtrarse en su propio predictor.
+
+Se excluyen guardado_favoritos y minutos_vistos porque solo se conocen
+despues de recomendar. La calificacion nunca es predictor: es la etiqueta,
+calculada con esPositiva() para que ID3 y Preferencias usen el mismo
+criterio (visto y calificacion 4 o 5) aunque se edite el CSV a mano.
+
+
+2. ENTROPIA Y GANANCIAS
+-----------------------
+  Ganancia(edad)                      0.0006 bits
+  Ganancia(genero_pelicula)           0.2319 bits
+  Ganancia(duracion)                  0.0068 bits
+  Ganancia(coincide_genero)           0.3974 bits  <-- raiz
+  Ganancia(actor_favorito_presente)   0.3162 bits
+
+coincide_genero es la mejor raiz porque separa 561 registros en SI
+(386 positivos / 175 negativos) y 439 en NO (10 positivos / 429
+negativos). Es decir, casi todo lo que coincide con el perfil se
+recomienda, y casi todo lo que no coincide se rechaza.
+
+genero_pelicula sigue siendo informativo: ANIMACION 259/185,
+ACCION 134/146; AVENTURA 0/33, CIENCIA_FICCION 0/30 y TERROR 0/33.
+Por eso esas ramas terminan en hojas negativas.
+
+edad y duracion casi no separan: sus ganancias son 0.0006 y 0.0068.
+ID3 sigue dividiendo mientras la ganancia sea positiva, aunque la
+mayoria de cada hoja no cambie de clase: ahi esta el sobreajuste.
+
+
+3. ARBOL COMPLETO Y PODA
+------------------------
+  Raiz: coincide_genero
+  Arbol completo: 51 nodos, 31 hojas, 5 niveles de decision
+  Parada: grupo puro (H = 0) o mejor ganancia = 0
+
+Poda posterior aplicada: todo subarbol cuyas hojas dan todas la misma
+clase se sustituye por una sola hoja. No se cambia ninguna prediccion.
+
+  Arbol podado: 14 nodos, 10 hojas, 3 niveles de decision
+  Aciertos: 832/1000 en los dos arboles
+  predicciones_iguales = true (comprobado fila a fila)
+
+Los 37 nodos que desaparecen solo anadian complejidad. Por ejemplo:
+  - coincide_genero=SI -> actor_favorito_presente=SI: las 10 hojas
+    siguientes (duracion, edad, genero) todas decian Recomendar.
+  - coincide_genero=NO: 20 de las 21 hojas decian No recomendar;
+    la excepcion es ANIMACION con actor favorito presente.
+  - habia nodos como edad? -> Adulto: No recomendar y Nino: No recomendar.
+
+Regla resumida del arbol podado:
+  coincide_genero = SI y actor_favorito_presente = SI -> Recomendar
+  coincide_genero = NO y genero = ANIMACION y actor = SI -> Recomendar
+  en los demas casos -> No recomendar
+
+
+4. DIVISION ENTRENAMIENTO / PRUEBA
+----------------------------------
+Division determinista por id_interaccion:
+  entrenamiento = ids 1 a 800
+  prueba        = ids 801 a 1000
+
+El perfil de las filas de prueba se calcula SOLO con las 800 filas de
+entrenamiento (leave one out dentro de entrenamiento para las filas de
+tren). Asi ninguna etiqueta de prueba puede filtrarse en sus predictores.
+
+  Arbol completo: 671/800 en entrenamiento, 161/200 en prueba
+  Arbol podado:   671/800 en entrenamiento, 161/200 en prueba
+  Porcentajes:    83.9 % en tren, 80.5 % en prueba
+
+La referencia trivial "siempre No recomendar" daria 604/1000 (60.4 %).
+Los datos son sinteticos y la regla coincide_genero Y actor_favorito
+esta metida en el generador del CSV: el arbol la redescubre, pero esto
+mide consistencia interna, no rendimiento con usuarios reales.
+
+
+5. PREDICCION Y ACIERTOS
+------------------------
+Caso nuevo: Adulto, genero_pelicula=ACCION, Corta,
+coincide_genero=SI, actor_favorito_presente=SI -> Recomendar.
+El genero se escribe de forma explicita porque las hojas de la rama SI
+solo conocen ACCION y ANIMACION; con otro genero se usaria la clase
+mayoritaria del grupo.
+Caso TERROR sin coincidencia de genero -> No recomendar.
+
+Comprobacion: 832/1000 aciertos sobre ENTRENAMIENTO (83.2 %).
+161/200 aciertos sobre PRUEBA (80.5 %).
+Una regla que siempre dijera No recomendar acertaria 604/1000
+(60.4 %), asi que el arbol si aprende algo util.
+
+
+6. VALORES NO VISTOS Y SEGURIDAD
+--------------------------------
+Si llega una categoria que no existe en el arbol, predecir() devuelve
+la clase mayoritaria del grupo. En la raiz es No recomendar (604
+frente a 396), asi que un valor no visto se rechaza sin lanzar error.
+El comparador del arbol manual (ArbolDecision) sigue aplicando antes
+el filtro de clasificacion por edad; el ID3 no conoce esa regla.
+
+
+7. CAMBIOS RESPECTO A LA VERSION ANTERIOR
+-----------------------------------------
+Quedan descartadas las cifras de la tabla de 10 filas:
+  0.88, 0.681, 0.875, 0.006, 2.522, 0.270, 1.000, 0.396,
+  0.557, 0.574, raiz genero_pelicula y 10/10.
+Tambien queda descartada la frase "no se aplica division entrenamiento/
+prueba": ahora si se aplica, con 800/200 y predictores calculados solo
+con entrenamiento.
+Ya no se dice que la tabla de 10 es una "muestra didactica": el
+entrenamiento, la Figura 1 y todas las cifras del avance 2 usan
+los 1000 registros.
+
+
+8. LIMITACIONES DEL DATASET
+---------------------------
+- Variedad: 7 usuarios con historial (8 en usuarios.csv, uno sin
+  interacciones) y 19 peliculas. Hay 110 pares usuario-pelicula
+  repetidos, hasta 26 veces. Nino es solo el usuario 3 y Adolescente
+  solo el usuario 2; por eso Ganancia(edad) = 0.0006.
+- Techo del generador: la regla con que se generaron los datos
+  (genero favorito y actor favorito) acierta 831/1000, 670/800 y
+  161/200. El arbol anade la excepcion ANIMACION y llega a 832/1000,
+  671/800 y 161/200. El error restante es ruido de LectorCSV, no
+  una falla del ID3.
+- Edad: contando solo interacciones vistas, 39 registros de menores
+  de 17 tienen clasificacion R o NC-17 y 32 de menores de 13 tienen
+  una clasificacion distinta de G o PG (44 y 41 si se cuentan todas
+  las filas). El generador no aplica esAptaPara(edad); el arbol
+  manual del avance 1 si lo aplica antes de recomendar. No se
+  regeneran los CSV para no alterar las cifras vigentes.
+- Prueba: la division 800/200 es por id_interaccion, asi que tren y
+  prueba comparten usuarios. Es consistencia interna, no una
+  evaluacion independiente con usuarios reales.
+
+Documento actualizado: Avance_2_Entropia_ID3.odt (5 paginas).
+Figura actualizada: arbol_id3_streamflix.png (arbol podado).
+Implementacion: C:\Users\sanhu\Desktop\StreamFlix\src\streamflix\PracticaID3.java

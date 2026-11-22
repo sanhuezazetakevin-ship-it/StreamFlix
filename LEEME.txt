@@ -105,6 +105,25 @@ Reglas comprobadas en la revision
 - El repositorio excluye build/, dist/, nbproject/private/ y data/*.csv
   mediante .gitignore para no subir generados ni la ruta local de NetBeans.
 
+Limitaciones del dataset (no corregidas para no cambiar las cifras)
+-------------------------------------------------------------------
+- Solo 7 usuarios generan los 1000 registros (usuarios.csv tiene 8, el
+  usuario 4 esta sin interacciones) y hay 19 peliculas. Hay 110 pares
+  usuario-pelicula repetidos, hasta 26 veces. Nino es solo el usuario 3
+  y Adolescente solo el usuario 2; por eso la ganancia de edad es 0.0006.
+- La regla con que se generaron los datos (genero favorito y actor
+  favorito) acierta 831/1000, 670/800 y 161/200. El arbol anade la
+  excepcion ANIMACION y llega a 832/1000, 671/800 y 161/200. El error
+  restante es ruido de LectorCSV, no una falla del ID3.
+- Contando solo interacciones vistas, 39 registros de menores de 17
+  tienen clasificacion R o NC-17 y 32 de menores de 13 tienen una
+  clasificacion distinta de G o PG (44 y 41 si se incluyen las filas
+  no vistas). El generador no aplica esAptaPara(edad); el arbol manual
+  del avance 1 si la aplica antes de recomendar.
+- La division 800/200 es por id_interaccion, asi que tren y prueba
+  comparten usuarios: es una comprobacion interna, no una evaluacion
+  independiente con usuarios reales.
+
 Otras clases ejecutables
 ------------------------
   streamflix.Main         carga los CSV, valida FK y muestra recomendaciones
