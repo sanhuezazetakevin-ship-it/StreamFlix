@@ -15,20 +15,25 @@ Todos los entregables de esta lista estan ahora tambien dentro del
 repo, en la carpeta docs/, para que el revisor pueda abrirlos desde
 GitHub. Los CSV siguen sin entregarse.
 
-Avance_Entregable_actualizado.odt      619.020 B   21 nov 20:02
-    8 paginas, XML valido, Figura 5 definitiva. NO se ha tocado.
+Avance_Entregable_actualizado.odt      378.837 B   22 nov 2026
+    8 paginas, XML valido. CORREGIDO en la ultima revision.
+    Figura 5 definitiva y Figura 6 regenerada.
     Punto 3 y Punto 6: No = 1, 2, 3 o sin calificacion (0).
 
-Avance_2_Entropia_ID3.odt                95.103 B   22 nov 2026
+Avance_2_Entropia_ID3.odt                95.159 B   22 nov 2026
     5 paginas, XML valido. REESCRITO con 1000 registros.
     H = 0.9686, raiz coincide_genero, 51 nodos / 31 hojas y 14 / 10
     tras la poda, 832/1000 en entrenamiento y 161/200 en prueba.
     Figura 1 nueva (arbol podado). Sin tabla reducida de 10 filas.
     Incluye la aclaracion de las 112 filas sin calificacion y la
-    seccion 11 de limitaciones del dataset.
+    seccion 11 de limitaciones del dataset. Ademas aclara que los 19
+    titulos son inventados y los actores son referencias conocidas
+    usadas como etiquetas del catalogo, no peliculas reales.
 
 StreamFlix_Primer_Avance.pptx          643.962 B   21 nov 20:50
     9 diapositivas + 9 notas, XML valido. NO se ha tocado.
+    La portada sigue igual por decision del proyecto: las correcciones
+    pedidas se aplicaron en los ODT y en sus copias de docs/.
     Diapositiva 6 = arbol MANUAL del avance 1 (21 nodos, 4/7).
     Diapositiva 7 (diagrama de clases) sin cambios.
 
@@ -42,8 +47,15 @@ arbol_id3_streamflix.png                90.219 B   22 nov 2026
     hojas verdes (Recomendar) y rojas (No recomendar), rutas grises.
     Misma precision que el arbol completo de 51 nodos.
 
+diagrama_clases_streamflix.png         127.141 B   22 nov 2026
+    Figura 6 del avance 1 REGENERADA: 2400 x 1110 px. Muestra la
+    asociacion Usuario 1 a 0..* Interaccion (historial), la dependencia
+    Preferencias -> Interaccion/Pelicula con
+    calcularDesde(historial, catalogo), fecha: LocalDate y lineas que
+    conectan visiblemente los bordes de cada par de clases.
 
-2. CONTENIDO DEL AVANCE 1 (ODT) - SIN CAMBIOS
+
+2. CONTENIDO DEL AVANCE 1 (ODT) - CORREGIDO
 ------------------------------------------------------------
 
 19 predictores = 1 del usuario + 8 de la pelicula (incluida la columna
@@ -63,6 +75,30 @@ El genero favorito nunca es mas exigente que el secundario.
 
 Arbol manual: 21 nodos, 11 hojas, 4 Recomendar y 7 No recomendar.
 Punto 7: 15 clases, ranking y usuario nuevo YA IMPLEMENTADOS. F1 = 0.683.
+
+Correcciones de la ultima revision (no cambian ninguna cifra del ID3):
+- Tabla "Preferencias calculadas" con 5 columnas y los valores correctos
+  segun las reglas del codigo: idioma y actor requieren 2 positivas y los
+  generos secundarios salen de peliculas calificadas con 4 o 5.
+  U01 Animacion/Romance/Espanol/Luis Prado; U02 Ciencia ficcion y el
+  resto sin definir; U03 Drama y el resto sin definir;
+  U04 Thriller/Ciencia ficcion/Ingles/Leonardo DiCaprio;
+  U05 Comedia y el resto sin definir. Ya no aparecen "Accion" ni
+  "Misterio", que no estan en el catalogo de ejemplo.
+- Ejemplo de interacciones: la fila de U02 usa P05 (no R) con nota 2,
+  97 minutos vistos; P04 sigue en el catalogo para otros usuarios.
+- Caso borde del actor con una sola positiva: ahora es U02 con
+  Tom Hanks, no U01 con Ana Ruiz (U01 ya tiene dos con Luis Prado).
+- Punto 4: la duracion solo se pregunta en la ruta de menores de 13;
+  no aparece al final comun de las preguntas.
+- Punto 7: Main carga los CSV, valida llaves foraneas y muestra
+  preferencias y recomendaciones del usuario 1; no tiene menu de
+  consultas. Clasificacion indica si es apta para menores de 13 o si
+  es restringida (R o NC-17); no guarda una edad minima numerica.
+- Figura 6 regenerada con la asociacion real Usuario a Interaccion y
+  la dependencia calcularDesde(historial, catalogo).
+- Las tablas U01 a U05 y P01 a P07 se declaran ejemplo didactico
+  reducido, no el dataset real de 8 usuarios y 19 peliculas.
 
 
 3. CONTENIDO DEL AVANCE 2 (ODT) - RECALCULADO
@@ -215,6 +251,7 @@ Entregables versionados en docs/ (copia exacta de los del escritorio):
   Avance_Entregable_actualizado.odt, Avance_2_Entropia_ID3.odt,
   StreamFlix_Primer_Avance.pptx, arbol_decision_streamflix.png
   (Figura 5), arbol_id3_streamflix.png (Figura 1),
+  diagrama_clases_streamflix.png (Figura 6),
   Revision_arbol_ID3_StreamFlix.txt y Version_definitiva_StreamFlix.txt.
   Asi el revisor puede comprobarlos desde el repo. El TXT de revision
   lleva un encabezado "VERSION VIGENTE": sus menciones a 10 filas son
@@ -245,9 +282,20 @@ Entregables versionados en docs/ (copia exacta de los del escritorio):
   igual que el texto y el arbol de 21 nodos / 11 hojas.
 - Figura 1 del avance 2: PNG del escritorio incrustado en el ODT;
   el PDF resultante tiene 5 paginas y el pie de figura es correcto.
+- Figura 6 del avance 1: PNG del escritorio incrustado en el ODT;
+  el PDF resultante tiene 8 paginas y las relaciones coinciden con
+  el codigo (Usuario a Interaccion, calcularDesde con dos argumentos,
+  fecha: LocalDate y lineas unidas a los bordes de las clases).
+- Correcciones del Avance 1 verificadas en el XML: tabla de
+  preferencias de 5 columnas sin "Calculada", sin "Accion" ni
+  "Misterio", U02 con P05 en lugar de P04, caso borde con U02,
+  duracion solo en menores de 13 y frases de Main y Clasificacion
+  acordes al codigo.
 - PPTX: ZIP integro, 9 slides + 9 notas, slide 6 usa la Figura 5.
+  Queda intacto, incluida la portada; no se modifico por decision
+  del proyecto.
 - Auditoria total: comprobaciones sobre ODT, PPTX, codigo, CSV,
-  ASCII e inventario, todas correctas.
+  ASCII, imagenes e inventario, todas correctas.
 - Documentacion de las 112 filas sin calificacion (44.6 % / 55.4 %)
   en el ODT, el LEEME.txt, el TXT de revision y este inventario.
 - Limitaciones verificadas desde los CSV: 7 usuarios con historial,
@@ -257,8 +305,10 @@ Entregables versionados en docs/ (copia exacta de los del escritorio):
   revision y este inventario.
 - .gitignore presente: ni build/, dist/, nbproject/private/ ni los CSV
   generados se incluyen en el repositorio.
-- Los 7 entregables estan copiados en docs/ y son byte a byte los
+- Los 8 entregables estan copiados en docs/ y son byte a byte los
   mismos que los del escritorio; el revisor puede abrirlos en GitHub.
+  LEEME.txt (8.014 B) tambien documenta el ejemplo didactico y los
+  titulos y actores del catalogo.
 
 
 7. LO QUE DELIBERADAMENTE NO SE INCLUYO

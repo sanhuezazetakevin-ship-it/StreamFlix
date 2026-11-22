@@ -107,10 +107,15 @@ Reglas comprobadas en la revision
 
 Limitaciones del dataset (no corregidas para no cambiar las cifras)
 -------------------------------------------------------------------
+- Las tablas U01 a U05 y P01 a P07 del avance 1 son un ejemplo
+  didactico reducido, no el dataset real del programa.
 - Solo 7 usuarios generan los 1000 registros (usuarios.csv tiene 8, el
   usuario 4 esta sin interacciones) y hay 19 peliculas. Hay 110 pares
   usuario-pelicula repetidos, hasta 26 veces. Nino es solo el usuario 3
   y Adolescente solo el usuario 2; por eso la ganancia de edad es 0.0006.
+  Los 19 titulos son inventados y los nombres de actores son referencias
+  conocidas usadas como etiquetas: no son peliculas reales ni datos
+  personales de usuarios.
 - La regla con que se generaron los datos (genero favorito y actor
   favorito) acierta 831/1000, 670/800 y 161/200. El arbol anade la
   excepcion ANIMACION y llega a 832/1000, 671/800 y 161/200. El error
