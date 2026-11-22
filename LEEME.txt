@@ -1,0 +1,111 @@
+StreamFlix - Proyecto Java para NetBeans
+========================================
+
+Como abrirlo
+------------
+1. Abre NetBeans.
+2. Archivo > Abrir proyecto... y selecciona la carpeta:
+   C:\Users\sanhu\Desktop\StreamFlix
+3. Boton derecho sobre el proyecto > Ejecutar proyecto (o F6).
+   La clase principal es streamflix.Main.
+
+Donde estan los CSV
+-------------------
+NO se incluyen archivos .csv en la entrega. La primera vez que se ejecuta
+Main, Prueba o PracticaID3, LectorCSV crea la carpeta data/ y genera los cuatro CSV
+desde la propia clase (UTF-8, separador ';' y salto de linea '\n').
+interacciones.csv se genera con 1000 filas de forma determinista: las
+28 interacciones originales y 972 mas, con la misma semilla en cada
+ejecucion. El usuario 4 se deja sin interacciones a proposito para probar
+cold start, y el usuario 1 conserva sus 5 interacciones originales.
+Si los archivos ya existen, los respeta: puedes editarlos para probar
+otros datos sin que el programa los sobrescriba.
+
+  usuarios.csv       id_usuario;edad;pais
+  peliculas.csv      id_pelicula;titulo;genero;duracion_min;clasificacion;anio;
+                     pais_origen;casa_productora;idioma_original;actores
+  interacciones.csv  id_interaccion;id_usuario;id_pelicula;calificacion;fecha;
+                     visto;minutos_vistos;guardado_favoritos;veces_vista
+                     (1000 filas: id_interaccion 1 a 1000)
+  preferencias.csv   id_usuario;genero_favorito;genero_secundario;
+                     idioma_favorito;actor_favorito;fecha_calculo
+
+Formato: UTF-8, separador ';' y los actores separados por '|'.
+Los mensajes del programa y los datos generados usan solo ASCII (sin
+tildes), para que se vean igual en cualquier PC sin configurar NetBeans.
+Una calificacion vacia significa "sin calificacion" (pelicula no vista).
+En visto y guardado_favoritos se usa SI / NO.
+
+Llaves foraneas (foreign keys)
+------------------------------
+  interacciones.id_usuario   -> usuarios.id_usuario
+  interacciones.id_pelicula  -> peliculas.id_pelicula
+  preferencias.id_usuario    -> usuarios.id_usuario
+
+Si cambias un CSV y dejas una llave que no existe, el programa muestra:
+  "FK violada (interacciones.id_usuario=99) no existe en usuarios"
+
+Como se generan los favoritos
+-----------------------------
+Usuario ya NO guarda genero, idioma ni actor favorito. La clase Preferencias
+los calcula recorriendo Interaccion y cruzando con Pelicula. Solo cuentan las
+interacciones vistas con calificacion 4 o 5; idioma y actor necesitan al menos
+dos calificaciones positivas.
+
+Arbol de decision (Ruta 2 del diagrama del avance 1)
+-----------------------------------------------------
+Es un arbol FIJO, no se aprende de los datos. Raiz: "Edad < 13?".
+- Menores de 13: clasificacion G o PG -> genero infantil -> duracion < 100 min.
+- 13 o mas: clasificacion R/NC-17 con menor de 17 -> No recomendar.
+  * Genero favorito   -> idioma favorito -> (actor favorito O época y país)
+  * Genero secundario -> (idioma Y actor favoritos) O (época y país favoritos)
+Las hojas solo dicen Recomendar / No recomendar una pelicula. No existe el
+atributo Descuento. El arbol ID3 del avance 2 es otro arbol, aprendido de
+los datos; puede tener otra raiz y no debe confundirse con este. Ambos
+arboles estan en este UNICO proyecto: el manual en ArbolDecision y el
+aprendido en PracticaID3.
+
+Arbol ID3 del avance 2 (aprendido de los 1000 registros)
+---------------------------------------------------------
+PracticaID3 lee los 4 CSV con RepositorioStreamFlix y deriva cada fila:
+  edad: Nino < 13, Adolescente 13-16, Adulto >= 17
+  duracion: Corta < 100 min, Media 100-119, Larga >= 120
+  coincide_genero: SI si el genero de la pelicula es el favorito
+  actor_favorito_presente: SI si el actor favorito esta en el reparto
+  clase: 4 o 5 = Recomendar; 0, 1, 2 o 3 = No recomendar
+El perfil se calcula POR FILA con leave one out (sin esa interaccion)
+para que la respuesta no se filtre en su propio predictor.
+Raiz: coincide_genero. El arbol completo tiene 51 nodos y 31 hojas;
+la poda posterior (colapsar subarboles de una sola clase) lo deja en
+14 nodos y 10 hojas, con las mismas predicciones: 832/1000 aciertos.
+Division determinista 800/200 (ids 1-800 y 801-1000). El perfil de prueba
+se calcula solo con entrenamiento. Resultado 671/800 (83.9 %)
+y 161/200 (80.5 %) tanto en el arbol completo como en el podado.
+El 83.2 % sobre las 1000 filas sigue siendo solo entrenamiento.
+
+Reglas comprobadas en la revision
+---------------------------------
+- Epoca y pais favoritos cuentan SOLO interacciones vistas con calificacion
+  4 o 5, igual que Preferencias. Las calificaciones 0, 1, 2 y 3 no son favorito.
+- Los desempates llevan orden alfabetico: el resultado no depende del orden
+  interno de los HashMap.
+- fecha_calculo del CSV se conserva al recalcular preferencias; ya no se
+  sobrescribe con la fecha de hoy.
+- LectorCSV valida las cabeceras de los cuatro CSV antes de leer datos.
+  Si una columna cambia de nombre o de orden, el programa avisa con error.
+- El promedio de una pelicula ignora las calificaciones 0 ("sin calificacion").
+- La seguridad por edad usa un unico metodo: Pelicula.esAptaPara(edad).
+
+Otras clases ejecutables
+------------------------
+  streamflix.Main         carga los CSV, valida FK y muestra recomendaciones
+  streamflix.Prueba       casos de prueba del arbol de decision
+  streamflix.PracticaID3  los 5 pasos de ID3 sobre los 1000 registros del CSV
+                          (H = 0.9686, raiz coincide_genero, 51 nodos / 31
+                           hojas, 14 / 10 tras poda, 832/1000 en entrenamiento
+                           y 161/200 en prueba). Lee los CSV con
+                           RepositorioStreamFlix y deriva los predictores
+                           cruzando las cuatro tablas.
+
+Este es el unico proyecto Java del entregable: las 16 clases estan en
+src/streamflix. No hay proyectos auxiliares.
