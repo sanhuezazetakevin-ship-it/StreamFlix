@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -25,8 +26,8 @@ import java.util.TreeSet;
  *   PASO 4  Prediccion de un caso nuevo recorriendo el arbol.
  *   PASO 5  Impresion de entropias, ganancias, arbol y prediccion.
  *
- * La etiqueta sale de la calificacion (4 o 5 = Recomendar), no del arbol
- * que luego se entrena: asi no hay circularidad. Se excluyen
+ * La etiqueta sale de Interaccion.esPositiva() (visto y calificacion 4 o 5),
+ * no del arbol que luego se entrena: asi no hay circularidad. Se excluyen
  * "guardado_favoritos" y "minutos_vistos" porque solo se conocen despues
  * de recomendar.
  *
@@ -61,10 +62,16 @@ public class PracticaID3 {
         "coincide_genero", "actor_favorito_presente"
     };
 
-    static final int COL_OBJETIVO = 10;  // columna "resultado"
+    /** Se deriva de la cabecera para que no se desincronice si cambia el tablero. */
+    static final int COL_OBJETIVO = CABECERA.length - 1;  // columna "resultado"
 
     /** Division determinista: id 1..800 entrenamiento, 801..1000 prueba. */
     static final int TAMANO_ENTRENAMIENTO = 800;
+
+    private static final int EDAD_NINO = 13;
+    private static final int EDAD_ADOLESCENTE = 17;
+    private static final int DURACION_CORTA = 100;
+    private static final int DURACION_MEDIA = 120;
 
     private static final double LOG_2 = Math.log(2.0);
     private static final double EPSILON = 1e-9;
@@ -346,15 +353,15 @@ public class PracticaID3 {
 
     /** Nino menor de 13, Adolescente de 13 a 16, Adulto desde 17. */
     private static String categoriaEdad(int edad) {
-        if (edad < 13) return "Nino";
-        if (edad < 17) return "Adolescente";
+        if (edad < EDAD_NINO) return "Nino";
+        if (edad < EDAD_ADOLESCENTE) return "Adolescente";
         return "Adulto";
     }
 
     /** Corta por debajo de 100 min, Media de 100 a 119, Larga desde 120. */
     private static String categoriaDuracion(int minutos) {
-        if (minutos < 100) return "Corta";
-        if (minutos < 120) return "Media";
+        if (minutos < DURACION_CORTA) return "Corta";
+        if (minutos < DURACION_MEDIA) return "Media";
         return "Larga";
     }
 
@@ -466,7 +473,7 @@ public class PracticaID3 {
     }
 
     private static boolean esRecomendar(String texto) {
-        String v = texto.trim().toLowerCase();
+        String v = texto.trim().toLowerCase(Locale.ROOT);
         return v.equals("recomendar") || v.equals("si") || v.equals("s");
     }
 

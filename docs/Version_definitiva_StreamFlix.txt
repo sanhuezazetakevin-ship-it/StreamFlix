@@ -240,6 +240,29 @@ El proyecto compila con javac --release 17 -encoding UTF-8 y ejecutan
 las tres clases con main: streamflix.Main, streamflix.Prueba y
 streamflix.PracticaID3. Las tres salen con exit=0 y salida 100% ASCII.
 
+Revision de buenas practicas aplicada sin cambiar ninguna cifra ni
+ninguna salida de las tres clases:
+- Fail fast con Objects.requireNonNull en fechas, nombres, genero,
+  clasificacion, descripcion y ramas de NodoDecision, ademas de la ruta
+  de los CSV y el usuario de Recomendador.
+- Minimizada la API: eliminados los getters booleanos duplicados
+  getVisto() y getGuardadoFavoritos(); quedan isVisto() e
+  isGuardadoFavoritos(), que son la forma idiomatica de Java.
+- COL_OBJETIVO se deriva de CABECERA.length - 1, para que no se
+  desincronice si cambia el numero de columnas.
+- Umbrales repetidos convertidos en constantes con nombre: EDAD_NINO,
+  EDAD_ADOLESCENTE, DURACION_CORTA, DURACION_MEDIA, ANIO_MODERNO y
+  ANIO_RECIENTE.
+- toLowerCase(Locale.ROOT) en PracticaID3, igual que en el resto del
+  codigo para que el resultado no dependa del locale del equipo.
+- Comentario de la etiqueta ID3 corregido: dice explicitamente que se
+  usa Interaccion.esPositiva() (visto y calificacion 4 o 5).
+- Eliminada la validacion redundante de llaves foraneas en Main y
+  Prueba: RepositorioStreamFlix.cargarTodo() ya la hace una sola vez.
+- Main usa System.exit(1) si falla la carga de los CSV, en lugar de
+  devolver exit=0 como si nada hubiera pasado.
+Estas mejoras no anaden fuentes: siguen siendo 16 clases Java.
+
 Nota sobre el numero de clases: avance 1 y diapositiva 8 dicen
 "15 clases" porque describen el PRIMER avance. El codigo final tiene
 16 al incorporar PracticaID3. Es un estado historico, no un error.
@@ -264,7 +287,8 @@ Entregables versionados en docs/ (copia exacta de los del escritorio):
 ------------------------------------------------------------
 
 - Compilacion: 16 fuentes, javac --release 17 -encoding UTF-8, exit=0.
-  Repetida tras los arreglos de esCierto, PK con Set y etiqueta ID3.
+  Repetida tras los arreglos de esCierto, PK con Set, etiqueta ID3 y
+  las mejoras de buenas practicas (validaciones y constantes).
 - Ejecucion: Main, Prueba y PracticaID3, exit=0, sin bytes > 127;
   las cifras siguen siendo las mismas (0.9686, 51/31, 14/10, 832/1000,
   671/800 y 161/200).

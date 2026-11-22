@@ -17,11 +17,11 @@ public class Main {
 
         try {
             repositorio.cargarTodo(carpetaDatos);
-            repositorio.validarLlavesForaneas();
         } catch (Exception e) {
             System.err.println("Error al cargar los CSV: " + e.getMessage());
             System.err.println();
             System.err.println(LectorCSV.encabezadosEsperados());
+            System.exit(1);
             return;
         }
 

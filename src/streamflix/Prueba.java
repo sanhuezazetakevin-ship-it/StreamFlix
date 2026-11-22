@@ -10,7 +10,6 @@ public class Prueba {
         Path carpeta = args.length > 0 ? Paths.get(args[0]) : Paths.get("data");
         RepositorioStreamFlix repo = new RepositorioStreamFlix();
         repo.cargarTodo(carpeta);
-        repo.validarLlavesForaneas();
         ArbolDecision arbol = new ArbolDecision(repo);
 
         System.out.println("CSV -> " + repo.getUsuarios().size() + " usuarios, "

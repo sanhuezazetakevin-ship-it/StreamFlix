@@ -1,6 +1,7 @@
 package streamflix;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -18,6 +19,10 @@ public class Recomendador {
     }
 
     public List<Pelicula> recomendar(Usuario usuario, int limite) {
+        Objects.requireNonNull(usuario, "El usuario no puede ser null");
+        if (limite <= 0) {
+            throw new IllegalArgumentException("El limite debe ser positivo: " + limite);
+        }
         List<Pelicula> candidatas = repositorio.peliculasNoVistas(usuario.getId());
         Optional<Genero> favorito = repositorio.generoFavorito(usuario.getId());
         Optional<Genero> secundario = repositorio.generoSecundario(usuario.getId());

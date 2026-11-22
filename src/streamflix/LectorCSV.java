@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Random;
 
 /**
@@ -365,6 +366,7 @@ public class LectorCSV {
     }
 
     private static BufferedReader abrir(Path archivo) throws IOException {
+        Objects.requireNonNull(archivo, "La ruta del CSV no puede ser null");
         asegurarDatos(archivo);
         if (!Files.exists(archivo)) {
             throw new IOException("No existe el archivo CSV: " + archivo);

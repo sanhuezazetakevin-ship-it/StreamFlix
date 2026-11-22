@@ -3,6 +3,7 @@ package streamflix;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Pelicula del catalogo. Ademas de los datos originales guarda el idioma
@@ -33,14 +34,17 @@ public class Pelicula {
             throw new IllegalArgumentException("Ano invalido: " + anio);
         }
         this.idPelicula = idPelicula;
-        this.titulo = titulo;
-        this.genero = genero;
+        this.titulo = Objects.requireNonNull(titulo, "El titulo no puede ser null");
+        this.genero = Objects.requireNonNull(genero, "El genero no puede ser null");
         this.duracionMin = duracionMin;
-        this.clasificacion = clasificacion;
+        this.clasificacion = Objects.requireNonNull(clasificacion,
+                "La clasificacion no puede ser null");
         this.anio = anio;
-        this.paisOrigen = paisOrigen;
-        this.casaProductora = casaProductora;
-        this.idiomaOriginal = idiomaOriginal;
+        this.paisOrigen = Objects.requireNonNull(paisOrigen, "El pais no puede ser null");
+        this.casaProductora = Objects.requireNonNull(casaProductora,
+                "La casa productora no puede ser null");
+        this.idiomaOriginal = Objects.requireNonNull(idiomaOriginal,
+                "El idioma original no puede ser null");
         this.actores = actores == null ? new ArrayList<>() : new ArrayList<>(actores);
     }
 

@@ -3,6 +3,7 @@ package streamflix;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Usuario guarda solo los datos fijos de la persona: id, edad y pais.
@@ -27,7 +28,7 @@ public class Usuario {
         }
         this.idUsuario = idUsuario;
         this.edad = edad;
-        this.pais = pais;
+        this.pais = Objects.requireNonNull(pais, "El pais no puede ser null");
     }
 
     public int getId() { return idUsuario; }
@@ -43,7 +44,7 @@ public class Usuario {
     }
 
     public void agregarInteraccion(Interaccion interaccion) {
-        historial.add(interaccion);
+        historial.add(Objects.requireNonNull(interaccion, "La interaccion no puede ser null"));
     }
 
     public List<Interaccion> getHistorial() {

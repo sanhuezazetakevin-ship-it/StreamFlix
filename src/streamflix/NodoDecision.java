@@ -1,5 +1,7 @@
 package streamflix;
 
+import java.util.Objects;
+
 public class NodoDecision {
     private final String descripcion;
     private final Condicion condicion;
@@ -9,7 +11,12 @@ public class NodoDecision {
 
     private NodoDecision(String descripcion, Condicion condicion,
                          NodoDecision si, NodoDecision no, Boolean recomendacion) {
-        this.descripcion = descripcion;
+        this.descripcion = Objects.requireNonNull(descripcion, "La descripcion no puede ser null");
+        if (recomendacion == null) {
+            Objects.requireNonNull(condicion, "Una decision necesita una condicion");
+            Objects.requireNonNull(si, "Una decision necesita la rama si");
+            Objects.requireNonNull(no, "Una decision necesita la rama no");
+        }
         this.condicion = condicion;
         this.si = si;
         this.no = no;

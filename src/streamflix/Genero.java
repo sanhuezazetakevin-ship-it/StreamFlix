@@ -2,6 +2,7 @@ package streamflix;
 
 import java.text.Normalizer;
 import java.util.Locale;
+import java.util.Objects;
 
 public enum Genero {
     ANIMACION,
@@ -16,7 +17,9 @@ public enum Genero {
     SUSPENSO;
 
     public static Genero desdeTexto(String texto) {
-        String normalizado = Normalizer.normalize(texto.trim(), Normalizer.Form.NFD)
+        String normalizado = Normalizer.normalize(
+                Objects.requireNonNull(texto, "El genero no puede ser null").trim(),
+                Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "")
                 .toUpperCase(Locale.ROOT)
                 .replace(' ', '_')

@@ -1,6 +1,7 @@
 package streamflix;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 /**
  * Interaccion entre un usuario y una pelicula.
@@ -44,11 +45,11 @@ public class Interaccion {
         if (vecesVista < 0) {
             throw new IllegalArgumentException("Veces vista invalido: " + vecesVista);
         }
+        this.fecha = Objects.requireNonNull(fecha, "La fecha no puede ser null");
         this.idInteraccion = idInteraccion;
         this.idUsuario = idUsuario;
         this.idPelicula = idPelicula;
         this.calificacion = calificacion;
-        this.fecha = fecha;
         this.visto = visto;
         this.minutosVistos = minutosVistos;
         this.guardadoFavoritos = guardadoFavoritos;
@@ -76,13 +77,9 @@ public class Interaccion {
 
     public boolean isVisto() { return visto; }
 
-    public boolean getVisto() { return visto; }
-
     public int getMinutosVistos() { return minutosVistos; }
 
     public boolean isGuardadoFavoritos() { return guardadoFavoritos; }
-
-    public boolean getGuardadoFavoritos() { return guardadoFavoritos; }
 
     public int getVecesVista() { return vecesVista; }
 
