@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +32,7 @@ public class RepositorioStreamFlix {
     private final Map<Integer, Pelicula> peliculas = new LinkedHashMap<>();
     private final Map<Integer, Preferencias> preferencias = new LinkedHashMap<>();
     private final List<Interaccion> interacciones = new ArrayList<>();
+    private final Set<Integer> idsInteracciones = new HashSet<>();
     private final Map<Integer, List<Interaccion>> interaccionesPorUsuario = new HashMap<>();
     private final Map<Integer, List<Interaccion>> interaccionesPorPelicula = new HashMap<>();
 
@@ -52,7 +54,7 @@ public class RepositorioStreamFlix {
         }
 
         for (Interaccion interaccion : lector.cargarInteracciones(carpeta.resolve("interacciones.csv"))) {
-            if (interacciones.stream().anyMatch(i -> i.getId() == interaccion.getId())) {
+            if (!idsInteracciones.add(interaccion.getId())) {
                 throw new IOException("PK duplicada en interacciones: id_interaccion="
                         + interaccion.getId());
             }
@@ -128,6 +130,7 @@ public class RepositorioStreamFlix {
         peliculas.clear();
         preferencias.clear();
         interacciones.clear();
+        idsInteracciones.clear();
         interaccionesPorUsuario.clear();
         interaccionesPorPelicula.clear();
     }

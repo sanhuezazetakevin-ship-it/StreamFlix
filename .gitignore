@@ -1,0 +1,17 @@
+# NetBeans: generado por el IDE
+/build/
+/dist/
+/nbproject/private/
+/nbbuild/
+/nbdist/
+/.nb-gradle/
+
+# CSV generados por LectorCSV al ejecutar el programa
+/data/*.csv
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*~
+*.class
+*.lnk

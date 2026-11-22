@@ -72,9 +72,13 @@ PracticaID3 lee los 4 CSV con RepositorioStreamFlix y deriva cada fila:
   duracion: Corta < 100 min, Media 100-119, Larga >= 120
   coincide_genero: SI si el genero de la pelicula es el favorito
   actor_favorito_presente: SI si el actor favorito esta en el reparto
-  clase: 4 o 5 = Recomendar; 0, 1, 2 o 3 = No recomendar
+  clase: visto Y calificacion 4 o 5 = Recomendar; resto = No recomendar
 El perfil se calcula POR FILA con leave one out (sin esa interaccion)
 para que la respuesta no se filtre en su propio predictor.
+Las 112 filas sin calificacion cuentan como "No recomendar" para conservar
+los 1000 registros. No haber visto una pelicula no demuestra que no
+debiera recomendarse: es una decision del ejercicio. Sin esas filas,
+el balance seria 396/888 (44.6 %) y 492/888 (55.4 %).
 Raiz: coincide_genero. El arbol completo tiene 51 nodos y 31 hojas;
 la poda posterior (colapsar subarboles de una sola clase) lo deja en
 14 nodos y 10 hojas, con las mismas predicciones: 832/1000 aciertos.
@@ -95,6 +99,11 @@ Reglas comprobadas en la revision
   Si una columna cambia de nombre o de orden, el programa avisa con error.
 - El promedio de una pelicula ignora las calificaciones 0 ("sin calificacion").
 - La seguridad por edad usa un unico metodo: Pelicula.esAptaPara(edad).
+- esCierto acepta "si", "sí", "true", "1" y "s" (la tilde se escribe como
+  \u00ed en el codigo Java para que el archivo siga siendo ASCII).
+- La PK duplicada de interacciones se detecta con un Set, no con busqueda O(n^2).
+- El repositorio excluye build/, dist/, nbproject/private/ y data/*.csv
+  mediante .gitignore para no subir generados ni la ruta local de NetBeans.
 
 Otras clases ejecutables
 ------------------------

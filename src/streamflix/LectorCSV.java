@@ -387,7 +387,7 @@ public class LectorCSV {
 
     private static boolean esCierto(String campo) {
         String texto = campo.trim().toLowerCase(Locale.ROOT);
-        return "si".equals(texto) || "si".equals(texto) || "true".equals(texto)
+        return "si".equals(texto) || "s\u00ed".equals(texto) || "true".equals(texto)
                 || "1".equals(texto) || "s".equals(texto);
     }
 

@@ -315,7 +315,7 @@ public class PracticaID3 {
             boolean actorPresente = !Preferencias.SIN_DEFINIR.equals(actorFavorito)
                     && pelicula.contieneActor(actorFavorito);
 
-            boolean recomendar = interaccion.getCalificacion() >= 4;
+            boolean recomendar = interaccion.esPositiva();
             filas.add(new String[] {
                 String.valueOf(interaccion.getIdInteraccion()),
                 String.valueOf(idUsuario),
