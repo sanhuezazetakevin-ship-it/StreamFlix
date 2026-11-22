@@ -113,14 +113,14 @@ public class Preferencias {
             }
         }
 
-        List<Genero> generos = ordenar(notasPorGenero, 1);
+        List<Genero> generos = ordenarGrupos(notasPorGenero, 1);
         this.generoFavorito = generos.isEmpty() ? null : generos.get(0);
         this.generoSecundario = generos.size() < 2 ? null : generos.get(1);
 
-        List<String> idiomas = ordenar(notasPorIdioma, 2);
+        List<String> idiomas = ordenarGrupos(notasPorIdioma, 2);
         this.idiomaFavorito = idiomas.isEmpty() ? null : idiomas.get(0);
 
-        List<String> actores = ordenar(notasPorActor, 2);
+        List<String> actores = ordenarGrupos(notasPorActor, 2);
         this.actorFavorito = actores.isEmpty() ? null : actores.get(0);
 
         // La fecha de calculo es metadata del registro: si viene del CSV se
@@ -132,7 +132,7 @@ public class Preferencias {
     }
 
     /** Ordena por cantidad de positivas, promedio, total de notas y nombre (para desempatar). */
-    private static <T> List<T> ordenar(Map<T, List<Integer>> grupos, int minimoPositivas) {
+    public static <T> List<T> ordenarGrupos(Map<T, List<Integer>> grupos, int minimoPositivas) {
         return grupos.entrySet().stream()
                 .filter(entrada -> entrada.getValue().stream().filter(nota -> nota >= 4).count()
                         >= minimoPositivas)

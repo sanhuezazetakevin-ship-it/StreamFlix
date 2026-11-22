@@ -1,8 +1,5 @@
 package streamflix;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 import java.util.Objects;
 
 /**
@@ -11,12 +8,14 @@ import java.util.Objects;
  * Los generos, el idioma y el actor favoritos NO estan aqui. Se calculan
  * recorriendo las interacciones del usuario con el catalogo de peliculas y
  * viven en la clase {@link Preferencias}, como indico el profesor.
+ *
+ * El historial tampoco se duplica aqui: la unica fuente es
+ * {@link RepositorioStreamFlix#interaccionesDeUsuario(int)}.
  */
 public class Usuario {
     private final int idUsuario;
     private final int edad;
     private final String pais;
-    private final List<Interaccion> historial = new ArrayList<>();
     private Preferencias preferencias;
 
     public Usuario(int idUsuario, int edad, String pais) {
@@ -38,18 +37,6 @@ public class Usuario {
     public int getEdad() { return edad; }
 
     public String getPais() { return pais; }
-
-    public boolean esMenorDe(int limite) {
-        return edad < limite;
-    }
-
-    public void agregarInteraccion(Interaccion interaccion) {
-        historial.add(Objects.requireNonNull(interaccion, "La interaccion no puede ser null"));
-    }
-
-    public List<Interaccion> getHistorial() {
-        return Collections.unmodifiableList(historial);
-    }
 
     public Preferencias getPreferencias() { return preferencias; }
 

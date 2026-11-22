@@ -1,6 +1,8 @@
 package streamflix;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -8,10 +10,16 @@ import java.util.stream.Collectors;
 public class Recomendador {
     private final RepositorioStreamFlix repositorio;
     private final ArbolDecision arbol;
+    private final Map<Integer, Double> promediosPelicula;
 
     public Recomendador(RepositorioStreamFlix repositorio) {
-        this.repositorio = repositorio;
+        this.repositorio = Objects.requireNonNull(repositorio, "El repositorio no puede ser null");
         this.arbol = new ArbolDecision(repositorio);
+        this.promediosPelicula = new HashMap<>();
+        // Se calcula una vez por pelicula; antes se hacia dentro del comparador del sorted.
+        for (Pelicula pelicula : repositorio.getPeliculas()) {
+            promediosPelicula.put(pelicula.getId(), promedioPelicula(pelicula));
+        }
     }
 
     public ArbolDecision getArbol() {
@@ -35,7 +43,8 @@ public class Recomendador {
                     if (prioridadA != prioridadB) {
                         return Integer.compare(prioridadA, prioridadB);
                     }
-                    return Double.compare(promedioPelicula(b), promedioPelicula(a));
+                    return Double.compare(promediosPelicula.getOrDefault(b.getId(), 0.0),
+                            promediosPelicula.getOrDefault(a.getId(), 0.0));
                 })
                 .limit(limite)
                 .collect(Collectors.toList());

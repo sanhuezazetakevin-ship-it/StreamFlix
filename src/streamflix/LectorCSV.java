@@ -209,7 +209,8 @@ public class LectorCSV {
                             Integer.parseInt(campos[1].trim()),
                             campos[2].trim()));
                 } catch (RuntimeException e) {
-                    throw new IOException("usuarios.csv, linea " + numeroLinea + ": dato invalido", e);
+                    throw new IOException("usuarios.csv, linea " + numeroLinea
+                            + ": dato invalido (" + e.getMessage() + ")", e);
                 }
             }
         }
@@ -243,7 +244,7 @@ public class LectorCSV {
                             campos[8].trim(),
                             separarActores(campos[9])));
                 } catch (RuntimeException e) {
-                    throw new IOException("peliculas.csv, linea " + numeroLinea + ": dato invalido", e);
+                    throw new IOException("peliculas.csv, linea " + numeroLinea + ": dato invalido (" + e.getMessage() + ")", e);
                 }
             }
         }
@@ -277,7 +278,7 @@ public class LectorCSV {
                             Integer.parseInt(campos[8].trim())));  // veces_vista
                 } catch (RuntimeException e) {
                     throw new IOException("interacciones.csv, linea " + numeroLinea
-                            + ": dato invalido", e);
+                            + ": dato invalido (" + e.getMessage() + ")", e);
                 }
             }
         }
@@ -308,7 +309,7 @@ public class LectorCSV {
                             campos[5].trim()));
                 } catch (RuntimeException e) {
                     throw new IOException("preferencias.csv, linea " + numeroLinea
-                            + ": dato invalido", e);
+                            + ": dato invalido (" + e.getMessage() + ")", e);
                 }
             }
         }

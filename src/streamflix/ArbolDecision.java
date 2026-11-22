@@ -1,5 +1,10 @@
 package streamflix;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+
 /**
  * Arbol de decision FIJO del diagrama del avance 1 (Ruta 2).
  *
@@ -12,26 +17,35 @@ package streamflix;
  * mas exigente que el secundario. Este arbol no usa Descuento (ese
  * atributo no existe en StreamFlix) ni inventa reglas nuevas: usa los
  * favoritos calculados en Preferencias.
+ *
+ * Las condiciones leen un {@link Perfil} en lugar de consultar el repositorio.
+ * Asi el mismo arbol puede evaluarse con el perfil completo (recomendar) o
+ * con el perfil calculado sin una interaccion (evaluarLeaveOneOut).
  */
 public class ArbolDecision {
     private static final int DURACION_MAXIMA_INFANTIL = 100;
+    private static final int EDAD_NINO = 13;
+    private static final int EDAD_RESTRINGIDA = 17;
 
     private final RepositorioStreamFlix repositorio;
     private final NodoDecision raiz;
 
     public ArbolDecision(RepositorioStreamFlix repositorio) {
-        this.repositorio = repositorio;
+        this.repositorio = Objects.requireNonNull(repositorio, "El repositorio no puede ser null");
         this.raiz = construirArbol();
     }
 
     public boolean recomendar(Usuario usuario, Pelicula pelicula) {
-        return evaluar(raiz, usuario, pelicula);
+        Objects.requireNonNull(usuario, "El usuario no puede ser null");
+        Objects.requireNonNull(pelicula, "La pelicula no puede ser null");
+        Perfil perfil = Perfil.desdeRepositorio(repositorio, usuario.getId());
+        return evaluar(raiz, usuario, pelicula, perfil);
     }
 
-    private boolean evaluar(NodoDecision nodo, Usuario usuario, Pelicula pelicula) {
+    private boolean evaluar(NodoDecision nodo, Usuario usuario, Pelicula pelicula, Perfil perfil) {
         if (nodo.esHoja()) return nodo.isRecomendar();
-        boolean respuesta = nodo.getCondicion().evaluar(usuario, pelicula, repositorio);
-        return evaluar(respuesta ? nodo.getSi() : nodo.getNo(), usuario, pelicula);
+        boolean respuesta = nodo.getCondicion().evaluar(usuario, pelicula, perfil);
+        return evaluar(respuesta ? nodo.getSi() : nodo.getNo(), usuario, pelicula, perfil);
     }
 
     private NodoDecision construirArbol() {
@@ -41,19 +55,19 @@ public class ArbolDecision {
         // ---------- Ruta de menores de 13 anos ----------
         NodoDecision duracionCorta = NodoDecision.decision(
                 "Dura menos de 100 min?",
-                (usuario, pelicula, repo) -> pelicula.getDuracionMin() < DURACION_MAXIMA_INFANTIL,
+                (usuario, pelicula, perfil) -> pelicula.getDuracionMin() < DURACION_MAXIMA_INFANTIL,
                 recomendar,
                 noRecomendar);
 
         NodoDecision generoInfantil = NodoDecision.decision(
                 "Genero infantil (animacion o comedia familiar)?",
-                (usuario, pelicula, repo) -> pelicula.esInfantil(),
+                (usuario, pelicula, perfil) -> pelicula.esInfantil(),
                 duracionCorta,
                 noRecomendar);
 
         NodoDecision clasificacionApta = NodoDecision.decision(
                 "Clasificacion G o PG?",
-                (usuario, pelicula, repo) -> pelicula.getClasificacion().esAptaParaMenorDe13(),
+                (usuario, pelicula, perfil) -> pelicula.getClasificacion().esAptaParaMenorDe13(),
                 generoInfantil,
                 noRecomendar);
 
@@ -62,82 +76,188 @@ public class ArbolDecision {
         // El idioma solo basta; si no coincide, se revisa epoca y pais.
         NodoDecision epocaYPais = NodoDecision.decision(
                 "Epoca y pais favoritos?",
-                (usuario, pelicula, repo) -> coincideEpocaYPais(usuario, pelicula),
+                (usuario, pelicula, perfil) -> perfil.coincideEpocaYPais(pelicula),
                 recomendar,
                 noRecomendar);
 
         NodoDecision idiomaFavorito = NodoDecision.decision(
                 "Idioma favorito?",
-                (usuario, pelicula, repo) -> coincideIdiomaFavorito(usuario, pelicula),
+                (usuario, pelicula, perfil) -> perfil.coincideIdioma(pelicula),
                 recomendar,
                 epocaYPais);
 
         // Ruta 2 con genero secundario: (idioma Y actor) O epoca y pais.
         NodoDecision idiomaYActorOEpocaPais = NodoDecision.decision(
                 "(Idioma y actor favoritos) o (epoca y pais favoritos)?",
-                (usuario, pelicula, repo) -> (coincideIdiomaFavorito(usuario, pelicula)
-                        && contieneActorFavorito(usuario, pelicula))
-                        || coincideEpocaYPais(usuario, pelicula),
+                (usuario, pelicula, perfil) -> (perfil.coincideIdioma(pelicula)
+                        && perfil.contieneActor(pelicula))
+                        || perfil.coincideEpocaYPais(pelicula),
                 recomendar,
                 noRecomendar);
 
         NodoDecision esSecundario = NodoDecision.decision(
                 "Genero secundario?",
-                (usuario, pelicula, repo) -> repo.generoSecundario(usuario.getId())
-                        .map(genero -> genero == pelicula.getGenero())
-                        .orElse(false),
+                (usuario, pelicula, perfil) -> perfil.esGeneroSecundario(pelicula.getGenero()),
                 idiomaYActorOEpocaPais,
                 noRecomendar);
 
         NodoDecision esFavorito = NodoDecision.decision(
                 "Genero favorito?",
-                (usuario, pelicula, repo) -> repo.generoFavorito(usuario.getId())
-                        .map(genero -> genero == pelicula.getGenero())
-                        .orElse(false),
+                (usuario, pelicula, perfil) -> perfil.esGeneroFavorito(pelicula.getGenero()),
                 idiomaFavorito,
                 esSecundario);
 
         NodoDecision reglaEdad = NodoDecision.decision(
                 "Menor de 17 con clasificacion R o NC-17?",
-                (usuario, pelicula, repo) -> usuario.getEdad() < 17
+                (usuario, pelicula, perfil) -> usuario.getEdad() < EDAD_RESTRINGIDA
                         && pelicula.getClasificacion().esRestringida(),
                 noRecomendar,
                 esFavorito);
 
         return NodoDecision.decision(
                 "Edad < 13?",
-                (usuario, pelicula, repo) -> usuario.getEdad() < 13,
+                (usuario, pelicula, perfil) -> usuario.getEdad() < EDAD_NINO,
                 clasificacionApta,
                 reglaEdad);
     }
 
-    /** El idioma favorito vive en Preferencias; "(sin definir)" no cuenta como favorito. */
-    private boolean coincideIdiomaFavorito(Usuario usuario, Pelicula pelicula) {
-        return repositorio.buscarPreferencias(usuario.getId())
-                .map(Preferencias::getIdiomaFavorito)
-                .filter(idioma -> !Preferencias.SIN_DEFINIR.equals(idioma))
-                .map(idioma -> idioma.equalsIgnoreCase(pelicula.getIdiomaOriginal()))
-                .orElse(false);
+    /**
+     * Evaluacion leave one out del arbol manual sobre las 1000 interacciones.
+     * Para cada fila se recalculan los favoritos del usuario SIN esa fila, se
+     * recorre el mismo arbol y se compara con Interaccion.esPositiva().
+     */
+    public Metricas evaluarLeaveOneOut() {
+        Metricas metricas = new Metricas();
+        for (Interaccion actual : repositorio.getInteracciones()) {
+            List<Interaccion> otros = new ArrayList<>(
+                    repositorio.interaccionesDeUsuario(actual.getIdUsuario()));
+            otros.removeIf(interaccion -> interaccion.getId() == actual.getId());
+
+            Usuario usuario = repositorio.buscarUsuario(actual.getIdUsuario()).orElseThrow();
+            Pelicula pelicula = repositorio.buscarPelicula(actual.getIdPelicula()).orElseThrow();
+            Perfil perfil = Perfil.desdeHistorial(repositorio, usuario.getId(), otros);
+
+            boolean predicho = evaluar(raiz, usuario, pelicula, perfil);
+            metricas.registrar(predicho, actual.esPositiva());
+        }
+        return metricas;
     }
 
-    /** La comparacion real con los nombres de actores usa el metodo de Pelicula. */
-    private boolean contieneActorFavorito(Usuario usuario, Pelicula pelicula) {
-        return repositorio.buscarPreferencias(usuario.getId())
-                .map(Preferencias::getActorFavorito)
-                .filter(actor -> !Preferencias.SIN_DEFINIR.equals(actor))
-                .map(pelicula::contieneActor)
-                .orElse(false);
+    /** Favoritos de un usuario, con el historial completo o con uno reducido. */
+    public static final class Perfil {
+        private final Preferencias preferencias;
+        private final Epoca epocaFavorita;
+        private final String paisFavorito;
+
+        private Perfil(Preferencias preferencias, Epoca epocaFavorita, String paisFavorito) {
+            this.preferencias = Objects.requireNonNull(preferencias, "Las preferencias no pueden ser null");
+            this.epocaFavorita = epocaFavorita;
+            this.paisFavorito = paisFavorito;
+        }
+
+        public static Perfil desdeRepositorio(RepositorioStreamFlix repositorio, int idUsuario) {
+            Preferencias actuales = repositorio.buscarPreferencias(idUsuario).orElseGet(
+                    () -> repositorio.calcularPreferencias(
+                            idUsuario, repositorio.interaccionesDeUsuario(idUsuario)));
+            return new Perfil(actuales,
+                    repositorio.epocaFavorita(idUsuario).orElse(null),
+                    repositorio.paisFavorito(idUsuario).orElse(null));
+        }
+
+        public static Perfil desdeHistorial(RepositorioStreamFlix repositorio, int idUsuario,
+                                            List<Interaccion> historial) {
+            return new Perfil(repositorio.calcularPreferencias(idUsuario, historial),
+                    repositorio.epocaFavorita(idUsuario, historial).orElse(null),
+                    repositorio.paisFavorito(idUsuario, historial).orElse(null));
+        }
+
+        boolean esGeneroFavorito(Genero genero) {
+            Genero favorito = preferencias.getGeneroFavorito();
+            return favorito != null && favorito == genero;
+        }
+
+        boolean esGeneroSecundario(Genero genero) {
+            Genero secundario = preferencias.getGeneroSecundario();
+            return secundario != null && secundario == genero;
+        }
+
+        /** "(sin definir)" no cuenta como favorito. */
+        boolean coincideIdioma(Pelicula pelicula) {
+            String idioma = preferencias.getIdiomaFavorito();
+            return !Preferencias.SIN_DEFINIR.equals(idioma)
+                    && idioma.equalsIgnoreCase(pelicula.getIdiomaOriginal());
+        }
+
+        boolean contieneActor(Pelicula pelicula) {
+            String actor = preferencias.getActorFavorito();
+            return !Preferencias.SIN_DEFINIR.equals(actor) && pelicula.contieneActor(actor);
+        }
+
+        boolean coincideEpocaYPais(Pelicula pelicula) {
+            boolean mismaEpoca = epocaFavorita != null && epocaFavorita == pelicula.getEpoca();
+            boolean mismoPais = paisFavorito != null
+                    && paisFavorito.equalsIgnoreCase(pelicula.getPaisOrigen());
+            return mismaEpoca && mismoPais;
+        }
     }
 
-    /** Epoca y pais favoritos se calculan solo con interacciones positivas. */
-    private boolean coincideEpocaYPais(Usuario usuario, Pelicula pelicula) {
-        boolean mismaEpoca = repositorio.epocaFavorita(usuario.getId())
-                .map(epoca -> epoca == pelicula.getEpoca())
-                .orElse(false);
-        boolean mismoPais = repositorio.paisFavorito(usuario.getId())
-                .map(pais -> pais.equalsIgnoreCase(pelicula.getPaisOrigen()))
-                .orElse(false);
-        return mismaEpoca && mismoPais;
+    /** Metricas de clasificacion binaria del arbol manual. */
+    public static final class Metricas {
+        private int verdaderosPositivos;
+        private int falsosPositivos;
+        private int falsosNegativos;
+        private int verdaderosNegativos;
+
+        void registrar(boolean predicho, boolean real) {
+            if (predicho && real) {
+                verdaderosPositivos++;
+            } else if (predicho) {
+                falsosPositivos++;
+            } else if (real) {
+                falsosNegativos++;
+            } else {
+                verdaderosNegativos++;
+            }
+        }
+
+        public int getTotal() {
+            return verdaderosPositivos + falsosPositivos + falsosNegativos + verdaderosNegativos;
+        }
+
+        public int getVerdaderosPositivos() { return verdaderosPositivos; }
+
+        public int getFalsosPositivos() { return falsosPositivos; }
+
+        public int getFalsosNegativos() { return falsosNegativos; }
+
+        public int getVerdaderosNegativos() { return verdaderosNegativos; }
+
+        public double accuracy() {
+            return (double) (verdaderosPositivos + verdaderosNegativos) / getTotal();
+        }
+
+        public double precision() {
+            int denom = verdaderosPositivos + falsosPositivos;
+            return denom == 0 ? 0.0 : (double) verdaderosPositivos / denom;
+        }
+
+        public double recall() {
+            int denom = verdaderosPositivos + falsosNegativos;
+            return denom == 0 ? 0.0 : (double) verdaderosPositivos / denom;
+        }
+
+        public double f1() {
+            double p = precision();
+            double r = recall();
+            return (p + r) == 0.0 ? 0.0 : 2.0 * p * r / (p + r);
+        }
+
+        @Override
+        public String toString() {
+            return String.format(Locale.ROOT,
+                    "Accuracy=%.4f Precision=%.4f Recall=%.4f F1=%.4f",
+                    accuracy(), precision(), recall(), f1());
+        }
     }
 
     public int contarNodos() {

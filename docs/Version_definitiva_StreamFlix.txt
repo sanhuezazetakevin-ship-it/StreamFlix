@@ -240,8 +240,7 @@ El proyecto compila con javac --release 17 -encoding UTF-8 y ejecutan
 las tres clases con main: streamflix.Main, streamflix.Prueba y
 streamflix.PracticaID3. Las tres salen con exit=0 y salida 100% ASCII.
 
-Revision de buenas practicas aplicada sin cambiar ninguna cifra ni
-ninguna salida de las tres clases:
+Revision de buenas practicas aplicada sin cambiar ninguna cifra:
 - Fail fast con Objects.requireNonNull en fechas, nombres, genero,
   clasificacion, descripcion y ramas de NodoDecision, ademas de la ruta
   de los CSV y el usuario de Recomendador.
@@ -262,6 +261,40 @@ ninguna salida de las tres clases:
 - Main usa System.exit(1) si falla la carga de los CSV, en lugar de
   devolver exit=0 como si nada hubiera pasado.
 Estas mejoras no anaden fuentes: siguen siendo 16 clases Java.
+
+Ronda adicional de mejoras de codigo (sin tocar las cifras del ID3):
+- LectorCSV incluye la causa en los cuatro cargar...: el mensaje dice
+  "dato invalido (mensaje de la excepcion)" y se pasa la excepcion
+  original como causa.
+- Prueba ya no solo imprime: usa fallos, verificar(caso, esperado, real)
+  y System.exit(1) si falla algo. Los 20 casos esperados pasan,
+  incluidos los cuatro casos del cold start de Carlos.
+- ArbolDecision.evaluarLeaveOneOut() calcula accuracy, precision,
+  recall y F1 con la clase anidada Metricas. Recorre las 1000
+  interacciones y calcula el perfil de cada fila SIN esa fila.
+  Resultado real del arbol manual: VP=352, FP=181, FN=44, VN=423;
+  Accuracy=0.7750, Precision=0.6604, Recall=0.8889, F1=0.7578.
+  El F1=0.683 del avance 1 es la meta teorica de 0.72 de precision y
+  0.65 de recall, no una medicion sobre el dataset. La precision
+  medida (0.6604) queda por debajo de esa meta y se reporta tal cual.
+- Codigo muerto eliminado: tieneAfinidadEpoca, tieneAfinidadCasa,
+  promedioPorCasa, promedioPorEpoca, esMenorDe, getHistorial,
+  setCalificacion, registrarVista, marcarFavorito y sumarVista.
+  Interaccion es ahora inmutable.
+- Un solo comparador de favoritos: Preferencias.ordenarGrupos es la
+  unica implementacion y RepositorioStreamFlix.gruposOrdenados delega.
+- Un solo historial por usuario: Usuario ya no guarda una copia; la
+  fuente es RepositorioStreamFlix.interaccionesDeUsuario.
+- Recomendador precalcula un Map<Integer, Double> con el promedio de
+  cada pelicula, en vez de recalcularlo dentro del comparador.
+- Llaves foraneas validadas una sola vez, al final de cargarTodo().
+- fecha_calculo se conserva: calcularDesde no la sobrescribe con la
+  fecha del sistema cuando recalcula los favoritos.
+- Los paises usados como clave en paisFavorito se normalizan con
+  toLowerCase(Locale.ROOT) y se comparan con equalsIgnoreCase.
+No hay 17 fuente: las clases anidadas Perfil y Metricas viven dentro
+de ArbolDecision.java. Las cifras del ID3 siguen siendo 0.9686,
+396/604, 51/31, poda 14/10, 832/1000, 671/800 y 161/200.
 
 Nota sobre el numero de clases: avance 1 y diapositiva 8 dicen
 "15 clases" porque describen el PRIMER avance. El codigo final tiene
@@ -287,8 +320,9 @@ Entregables versionados en docs/ (copia exacta de los del escritorio):
 ------------------------------------------------------------
 
 - Compilacion: 16 fuentes, javac --release 17 -encoding UTF-8, exit=0.
-  Repetida tras los arreglos de esCierto, PK con Set, etiqueta ID3 y
-  las mejoras de buenas practicas (validaciones y constantes).
+  Repetida tras los arreglos de esCierto, PK con Set, etiqueta ID3,
+  las mejoras de buenas practicas (validaciones y constantes) y la
+  ronda adicional de mejoras de codigo.
 - Ejecucion: Main, Prueba y PracticaID3, exit=0, sin bytes > 127;
   las cifras siguen siendo las mismas (0.9686, 51/31, 14/10, 832/1000,
   671/800 y 161/200).

@@ -11,18 +11,19 @@ import java.util.Objects;
  * si se guardo en favoritos y cuantas veces se vio la pelicula.
  *
  * Una calificacion 0 significa "sin calificacion" (por ejemplo, cuando el
- * usuario no vio la pelicula).
+ * usuario no vio la pelicula). Es inmutable: los datos vienen del CSV y
+ * ningun proceso posterior los modifica.
  */
 public class Interaccion {
     private final int idInteraccion;
     private final int idUsuario;   // FK -> Usuario
     private final int idPelicula;  // FK -> Pelicula
-    private int calificacion;
+    private final int calificacion;
     private final LocalDate fecha;
-    private boolean visto;
-    private int minutosVistos;
-    private boolean guardadoFavoritos;
-    private int vecesVista;
+    private final boolean visto;
+    private final int minutosVistos;
+    private final boolean guardadoFavoritos;
+    private final int vecesVista;
 
     public Interaccion(int idInteraccion, int idUsuario, int idPelicula,
                        int calificacion, LocalDate fecha, boolean visto,
@@ -66,13 +67,6 @@ public class Interaccion {
 
     public int getCalificacion() { return calificacion; }
 
-    public void setCalificacion(int calificacion) {
-        if (calificacion < 0 || calificacion > 5) {
-            throw new IllegalArgumentException("Calificacion fuera de rango: " + calificacion);
-        }
-        this.calificacion = calificacion;
-    }
-
     public LocalDate getFecha() { return fecha; }
 
     public boolean isVisto() { return visto; }
@@ -82,27 +76,6 @@ public class Interaccion {
     public boolean isGuardadoFavoritos() { return guardadoFavoritos; }
 
     public int getVecesVista() { return vecesVista; }
-
-    /** Registra una vista y acumula los minutos reproducidos. */
-    public void registrarVista(int minutos) {
-        if (minutos < 0) {
-            throw new IllegalArgumentException("Minutos invalidos: " + minutos);
-        }
-        this.visto = true;
-        this.minutosVistos += minutos;
-        this.vecesVista++;
-    }
-
-    /** Marca la pelicula como guardada en favoritos. */
-    public void marcarFavorito() {
-        this.guardadoFavoritos = true;
-    }
-
-    /** Suma una reproduccion mas de la pelicula. */
-    public void sumarVista() {
-        this.vecesVista++;
-        this.visto = true;
-    }
 
     /** Solo cuenta como positiva si la pelicula se vio y saco 4 o 5. */
     public boolean esPositiva() {
