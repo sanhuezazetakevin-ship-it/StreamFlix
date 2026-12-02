@@ -42,6 +42,22 @@ public class ArbolDecision {
         return evaluar(raiz, usuario, pelicula, perfil);
     }
 
+    /** Devuelve el camino recorrido hasta la hoja, para explicar la respuesta en la web. */
+    public List<String> explicar(Usuario usuario, Pelicula pelicula) {
+        Objects.requireNonNull(usuario, "El usuario no puede ser null");
+        Objects.requireNonNull(pelicula, "La pelicula no puede ser null");
+        Perfil perfil = Perfil.desdeRepositorio(repositorio, usuario.getId());
+        List<String> pasos = new ArrayList<>();
+        NodoDecision actual = raiz;
+        while (!actual.esHoja()) {
+            boolean respuesta = actual.getCondicion().evaluar(usuario, pelicula, perfil);
+            pasos.add(actual.getDescripcion() + " -> " + (respuesta ? "SI" : "NO"));
+            actual = respuesta ? actual.getSi() : actual.getNo();
+        }
+        pasos.add("Hoja: " + actual.getDescripcion());
+        return pasos;
+    }
+
     private boolean evaluar(NodoDecision nodo, Usuario usuario, Pelicula pelicula, Perfil perfil) {
         if (nodo.esHoja()) return nodo.isRecomendar();
         boolean respuesta = nodo.getCondicion().evaluar(usuario, pelicula, perfil);

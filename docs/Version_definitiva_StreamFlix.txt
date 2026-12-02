@@ -1,401 +1,238 @@
 ESTADO DEFINITIVO DE LOS ENTREGABLES - STREAMFLIX
-Fecha: 22 de noviembre de 2026
+Fecha: 28 de noviembre de 2026
 ============================================================
 
-No queda ningun cambio pendiente. El arbol ID3 del avance 2 se entrena
-ahora con los 1000 registros reales de interacciones.csv, segun la
-aclaracion del curso: la guia pide HACER entropia, no usar 10 filas.
-Ademas se poda el arbol y se mide con una division 800/200 de tren y
-prueba, para que el acierto deje de calcularse sobre los mismos datos.
+Version vigente: avance 2 con Weka/J48, catalogo real de 19 peliculas y
+app web local tipo Netflix. El arbol aprendido ya NO se programa desde cero:
+Weka 3.8.6 construye J48 con ganancia de razon, atributos numericos y
+poda. Las cifras antiguas de 51/31, 14/10, 832/1000 y 671/800 quedan
+descartadas. El archivo StreamFlix_Primer_Avance.pptx NO se ha tocado.
 
 
-1. ENTREGABLES EN C:\Users\sanhu\Desktop (Y COPIA EN docs/ DEL REPO)
+1. ENTREGABLES EN C:\Users\sanhu\Desktop Y COPIA EN docs/
 ------------------------------------------------------------
-Todos los entregables de esta lista estan ahora tambien dentro del
-repo, en la carpeta docs/, para que el revisor pueda abrirlos desde
-GitHub. Los CSV siguen sin entregarse.
+Todos estan tambien en docs/ para que el revisor los abra desde el repo.
+Los CSV NO se incluyen: LectorCSV los genera al ejecutar.
 
-Avance_Entregable_actualizado.odt      378.837 B   22 nov 2026
-    8 paginas, XML valido. CORREGIDO en la ultima revision.
-    Figura 5 definitiva y Figura 6 regenerada.
-    Punto 3 y Punto 6: No = 1, 2, 3 o sin calificacion (0).
+  Avance_Entregable_actualizado.odt   avance 1, sin cambios de fondo.
+  Avance_2_Entropia_ID3.odt           reescrito para J48/Weka. El nombre
+                                      del archivo es historico.
+  StreamFlix_Primer_Avance.pptx       9 slides + 9 notas, INTACTO.
+  arbol_decision_streamflix.png       Figura 5: arbol manual (21 nodos,
+                                      11 hojas, 4 Recomendar / 7 No).
+  arbol_id3_streamflix.png            Figura 1 REGENERADA: arbol J48
+                                      guiado (5 nodos, 3 hojas).
+  diagrama_clases_streamflix.png      Figura 6 del avance 1.
+  Revision_arbol_ID3_StreamFlix.txt   reescrito para J48. El nombre es
+                                      historico; el contenido es vigente.
+  Version_definitiva_StreamFlix.txt   este inventario.
+  Guia_para_mejoras_StreamFlix.txt    guia tecnica para continuar el proyecto.
+  LEEME.txt                           instrucciones Java y web.
 
-Avance_2_Entropia_ID3.odt                95.159 B   22 nov 2026
-    5 paginas, XML valido. REESCRITO con 1000 registros.
-    H = 0.9686, raiz coincide_genero, 51 nodos / 31 hojas y 14 / 10
-    tras la poda, 832/1000 en entrenamiento y 161/200 en prueba.
-    Figura 1 nueva (arbol podado). Sin tabla reducida de 10 filas.
-    Incluye la aclaracion de las 112 filas sin calificacion y la
-    seccion 11 de limitaciones del dataset. Ademas aclara que los 19
-    titulos son inventados y los actores son referencias conocidas
-    usadas como etiquetas del catalogo, no peliculas reales.
-
-StreamFlix_Primer_Avance.pptx          643.962 B   21 nov 20:50
-    9 diapositivas + 9 notas, XML valido. NO se ha tocado.
-    La portada sigue igual por decision del proyecto: las correcciones
-    pedidas se aplicaron en los ODT y en sus copias de docs/.
-    Diapositiva 6 = arbol MANUAL del avance 1 (21 nodos, 4/7).
-    Diapositiva 7 (diagrama de clases) sin cambios.
-
-arbol_decision_streamflix.png         243.605 B   21 nov 19:30
-    Figura 5 del avance 1: DEFINITIVO AHORA SI.png, 2666 x 1463 px.
-    21 nodos, 11 hojas (4 Recomendar, 7 No recomendar).
-
-arbol_id3_streamflix.png                90.219 B   22 nov 2026
-    Figura 1 del avance 2 REGENERADA: 1530 x 1100 px, arbol PODADO
-    con 14 nodos y 10 hojas entrenado con 1000 registros. Nodos azules,
-    hojas verdes (Recomendar) y rojas (No recomendar), rutas grises.
-    Misma precision que el arbol completo de 51 nodos.
-
-diagrama_clases_streamflix.png         127.141 B   22 nov 2026
-    Figura 6 del avance 1 REGENERADA: 2400 x 1110 px. Muestra la
-    asociacion Usuario 1 a 0..* Interaccion (historial), la dependencia
-    Preferencias -> Interaccion/Pelicula con
-    calcularDesde(historial, catalogo), fecha: LocalDate y lineas que
-    conectan visiblemente los bordes de cada par de clases.
+Carpeta nueva del proyecto: web/ con index.html, app.js y estilo.css
+(ASCII puro, sin npm ni build).
 
 
-2. CONTENIDO DEL AVANCE 1 (ODT) - CORREGIDO
+2. AVANCE 1 (ODT Y PPTX) - SIN CAMBIOS DE FONDO
 ------------------------------------------------------------
-
-19 predictores = 1 del usuario + 8 de la pelicula (incluida la columna
-"actores") + 4 de preferencias + 6 calculados.
-
-Epoca y pais favoritos: mas calificaciones positivas (4 o 5), minimo
-2, desempate por promedio, total y orden alfabetico. Coincide con
-RepositorioStreamFlix.java. La coincidencia se calcula dentro del nodo
-del arbol; no cuenta como predictor adicional (total 19).
-
-Variable objetivo: Si = calificacion 4 o 5; No = 1, 2, 3 o sin
-calificacion (0).
-
-Ruta 2: Genero favorito -> idioma O época y pais;
-Genero secundario -> (idioma Y actor) O época y pais.
-El genero favorito nunca es mas exigente que el secundario.
-
-Arbol manual: 21 nodos, 11 hojas, 4 Recomendar y 7 No recomendar.
-Punto 7: 15 clases, ranking y usuario nuevo YA IMPLEMENTADOS. F1 = 0.683.
-
-Correcciones de la ultima revision (no cambian ninguna cifra del ID3):
-- Tabla "Preferencias calculadas" con 5 columnas y los valores correctos
-  segun las reglas del codigo: idioma y actor requieren 2 positivas y los
-  generos secundarios salen de peliculas calificadas con 4 o 5.
-  U01 Animacion/Romance/Espanol/Luis Prado; U02 Ciencia ficcion y el
-  resto sin definir; U03 Drama y el resto sin definir;
-  U04 Thriller/Ciencia ficcion/Ingles/Leonardo DiCaprio;
-  U05 Comedia y el resto sin definir. Ya no aparecen "Accion" ni
-  "Misterio", que no estan en el catalogo de ejemplo.
-- Ejemplo de interacciones: la fila de U02 usa P05 (no R) con nota 2,
-  97 minutos vistos; P04 sigue en el catalogo para otros usuarios.
-- Caso borde del actor con una sola positiva: ahora es U02 con
-  Tom Hanks, no U01 con Ana Ruiz (U01 ya tiene dos con Luis Prado).
-- Punto 4: la duracion solo se pregunta en la ruta de menores de 13;
-  no aparece al final comun de las preguntas.
-- Punto 7: Main carga los CSV, valida llaves foraneas y muestra
-  preferencias y recomendaciones del usuario 1; no tiene menu de
-  consultas. Clasificacion indica si es apta para menores de 13 o si
-  es restringida (R o NC-17); no guarda una edad minima numerica.
-- Figura 6 regenerada con la asociacion real Usuario a Interaccion y
-  la dependencia calcularDesde(historial, catalogo).
-- Las tablas U01 a U05 y P01 a P07 se declaran ejemplo didactico
-  reducido, no el dataset real de 8 usuarios y 19 peliculas.
+- 19 predictores = 1 del usuario + 8 de la pelicula + 4 de preferencias
+  + 6 calculados. No existe el atributo Descuento.
+- Variable objetivo: Si = calificacion 4 o 5; No = 1, 2, 3 o sin
+  calificacion (0).
+- Arbol manual fijo: raiz "Edad < 13?", 21 nodos, 11 hojas,
+  4 Recomendar y 7 No recomendar (Figura 5).
+- Ruta 2 y reglas de epoca/pais con minimo 2 positivas, desempate por
+  promedio, total y orden alfabetico.
+- Main carga los CSV, valida FK y muestra recomendaciones; no tiene menu.
+- El F1=0.683 del avance 1 es la meta teorica, no una medicion real.
+  La medicion real del arbol manual con el catalogo actual es F1=0.7135.
 
 
-3. CONTENIDO DEL AVANCE 2 (ODT) - RECALCULADO
+3. AVANCE 2 (ODT) - J48 CON WEKA
 ------------------------------------------------------------
-
-Dataset: los 1000 registros de interacciones.csv cruzados con los
-otros tres CSV. No hay tabla de 10 filas.
+Dataset: 1000 registros de interacciones.csv cruzados con los otros 3 CSV.
 
   Clases: 396 Recomendar / 604 No recomendar
-  H(S)                    = 0.9686 bits  (0.97 al redondear)
-  H(S|edad)               = 0.9680
-  H(S|genero_pelicula)    = 0.7367
-  H(S|duracion)           = 0.9617
-  H(S|coincide_genero)    = 0.5711
-  H(S|actor_favorito)     = 0.6523
+  H(S) sobre 1000 filas     = 0.9686 bits
+  H(S) sobre 800 filas      = 0.9765 bits
+  Atributos Weka            = 6 (5 predictores + clase)
 
-  Ganancia(edad)                     = 0.0006 bits
-  Ganancia(genero_pelicula)          = 0.2319 bits
-  Ganancia(duracion)                 = 0.0068 bits
-  Ganancia(coincide_genero)          = 0.3974 bits <- raiz
-  Ganancia(actor_favorito_presente)  = 0.3162 bits
+Predictores: edad, genero_pelicula, duracion, coincide_genero y
+actor_favorito_presente. Edad y duracion son NUMERICOS: J48 aprende
+umbrales; no se discretizan a mano. Se excluyen guardado_favoritos,
+minutos_vistos y calificacion por fuga de informacion. El perfil se
+calcula POR FILA con leave one out y, en prueba, solo con las 800 filas
+de entrenamiento.
 
-Reglas de derivacion documentadas en la seccion 2:
-  edad: Nino <13, Adolescente 13-16, Adulto >=17.
-  duracion: Corta <100 min, Media 100-119, Larga >=120.
-  coincide_genero: SI si el genero de la pelicula es el favorito.
-  actor_favorito_presente: SI si el actor favorito esta en el reparto.
-  Perfil calculado POR FILA con leave one out (sin la fila actual)
-  para evitar fuga de informacion.
-  Excluidos: guardado_favoritos y minutos_vistos (posteriores).
-  La calificacion es la etiqueta, nunca un predictor; se calcula con
-  Interaccion.esPositiva() (visto Y 4 o 5) para que ID3 y Preferencias
-  usen el mismo criterio aunque se edite el CSV a mano.
-  Las 112 filas sin calificacion cuentan como No recomendar para
-  conservar los 1000 registros. No haber visto no demuestra que no
-  debiera recomendarse: es una decision del ejercicio. Sin esas filas,
-  el balance seria 396/888 (44.6 %) y 492/888 (55.4 %).
+Configuracion guiada de la practica:
+  setUnpruned(false), setMinNumObj(1), setConfidenceFactor(0.25f),
+  buildClassifier(tren), arbol impreso y Evaluation.
 
-Arbol: raiz coincide_genero; rama SI -> actor_favorito_presente;
-rama NO -> genero_pelicula. 51 nodos, 31 hojas, 5 niveles de decision.
-Poda posterior (colapsar subarboles de una sola clase): 14 nodos,
-10 hojas, 3 niveles. Misma precision: 832/1000 en los dos arboles.
-Validacion: 832/1000 aciertos sobre ENTRENAMIENTO (83.2 %).
-Division 800/200 por id_interaccion, con perfil de prueba calculado
-solo con entrenamiento: 671/800 (83.9 %) y 161/200 (80.5 %) en ambos.
-Regla trivial "siempre No": 604/1000 (60.4 %), como referencia.
-El ejemplo de prediccion indica el genero (ACCION) de forma explicita.
+Arbol guiado (Figura 1):
+  coincide_genero = SI
+  |   actor_favorito_presente = SI: Recomendar
+  |   actor_favorito_presente = NO: No recomendar
+  coincide_genero = NO: No recomendar
+  5 nodos, 3 hojas, profundidad 2.
 
-Seccion 10: seguridad por edad antes del arbol, valores nuevos -> clase
-mayoritaria del grupo (No recomendar en la raiz), fuga de informacion,
-sobreajuste, razon de ganancia (la guia pide ganancia simple), usuario
-nuevo y ranking.
+Metricas:
+  Entrenamiento 670/800, accuracy 0.8375, precision 0.7260,
+                 recall 0.9695, F1 0.8303.
+  Prueba        161/200, accuracy 0.8050, precision 0.6355,
+                 recall 1.0000, F1 0.7771.
+  Validacion cruzada (10 pliegues sobre 800 filas) 670/800, 0.8375.
+  Caso nuevo (edad 24, ACCION, 119 min, SI, SI):
+                 Recomendar, No=0.2740 / Si=0.7260.
 
-Cifras ANTIGUAS DESCARTADAS: todas las que salian de la tabla reducida
-(entropia, ganancias, raiz y aciertos). La relacion completa esta en el
-TXT de revision del arbol.
+Tres configuraciones:
+  Guiada          5 nodos, 3 hojas, profundidad 2, 161/200, F1 0.7771.
+  Poda fuerte     3 nodos, 2 hojas, profundidad 1, 158/200, F1 0.7640.
+  Sin poda       25 nodos, 17 hojas, profundidad 5, 161/200, F1 0.7771.
+J48 rechaza cambiar confidenceFactor con unpruned=true: las tres usan 0.25.
 
-Seccion 11, LIMITACIONES (verificadas contra los CSV generados):
-  7 usuarios con historial (8 en usuarios.csv, usuario 4 sin
-  interacciones) y 19 peliculas; 110 pares usuario-pelicula repetidos
-  (maximo 26); Nino solo usuario 3 y Adolescente solo usuario 2,
-  de ahi Ganancia(edad) = 0.0006.
-  Regla del generador (genero favorito y actor favorito): 831/1000,
-  670/800 y 161/200. El arbol anade la excepcion ANIMACION y llega a
-  832/1000, 671/800 y 161/200. El error restante es ruido de LectorCSV.
-  39 interacciones vistas de menores de 17 con R o NC-17 y 32 de
-  menores de 13 con clasificacion distinta de G o PG (44 y 41 si se
-  cuentan tambien las no vistas). El generador no aplica esAptaPara;
-  el arbol manual del avance 1 si lo aplica. No se regeneran los CSV.
-  Division 800/200 por id_interaccion: tren y prueba comparten
-  usuarios; es consistencia interna, no evaluacion con usuarios reales.
+La seccion de entropia y ganancia simple del ODT se conserva como base
+conceptual; el criterio real de J48 es ganancia de razon. Weka construye
+el arbol; el codigo NO reimplementa C4.5.
 
 
-4. CONTENIDO DEL PPTX - SIN CAMBIOS
+4. CATALOGO REAL
 ------------------------------------------------------------
+Las 19 peliculas son titulos reales con actores, duracion, ano, pais,
+estudio, idioma y clasificacion reales: Toy Story, Big, Jumanji: Welcome
+to the Jungle, The Devil Wears Prada, The Pacifier, Toy Story 2, The
+Incredibles, San Andreas, The Conjuring, Arrival, The Revenant, The
+Goonies, Toy Story 3, Toy Story 4, Max Payne, Fast & Furious, The Polar
+Express, Cheaper by the Dozen y Black Adam.
 
-Diapositiva 3: "19 en total", "8 de la pelicula", vineta "Actores".
-Diapositiva 4: "1, 2, 3 o sin calificacion (0)"; ranking implementado.
-Diapositiva 5: "idioma o época y país"; minimo 2 notas positivas.
-Diapositiva 6: "4 / 7", con la Figura 5 (arbol manual).
-Diapositiva 8: ordena, devuelve las N primeras y atiende usuarios nuevos.
-Notas sincronizadas y sin texto viejo.
+Las positivas de animacion usan la saga de Toy Story (Tom Hanks) y las de
+accion usan peliculas con Dwayne Johnson. Los usuarios, calificaciones e
+interacciones SIGUEN siendo inventados: no hay datos personales reales.
+El cambio de catalogo no movio las cifras J48 porque el titulo no es
+predictor. El arbol manual bajo a accuracy 0.7310 y F1 0.7135 (VP=335,
+FP=208, FN=61, VN=396) por el efecto del idioma favorito.
+
+Cold start actual: The Polar Express, Toy Story y Toy Story 3.
 
 
-5. PROYECTO JAVA UNICO: C:\Users\sanhu\Desktop\StreamFlix
+5. APP WEB LOCAL TIPO NETFLIX
 ------------------------------------------------------------
+ServidorWeb.java usa com.sun.net.httpserver (JDK) en 127.0.0.1:8080.
+No usa Maven, npm ni dependencias nuevas. Reutiliza ArbolDecision,
+Recomendador, RepositorioStreamFlix y PracticaJ48 sin cambiar el modelo.
 
-16 fuentes en src\streamflix:
-   ArbolDecision.java, Clasificacion.java, Condicion.java,
-   Epoca.java, Genero.java, Interaccion.java, LectorCSV.java, Main.java,
-   NodoDecision.java, Pelicula.java, PracticaID3.java, Preferencias.java,
-   Prueba.java, Recomendador.java, RepositorioStreamFlix.java, Usuario.java
+Endpoints de la experiencia de usuario:
+  POST /api/registrar       crea perfil con nombre, edad y pais
+  GET  /api/perfil          nombre, vistas y generos del perfil
+  GET  /api/catalogo        las 19 peliculas con vistas y promedio
+  GET  /api/pelicula        ficha de una pelicula
+  GET  /api/populares       mas vistas y mejor promedio, aptas por edad
+  GET  /api/recomendadas    "Para ti", sin repetir peliculas vistas
+  POST /api/ver             "Ya la vi" con nota 1-5
+  GET  /api/historial       vistas del perfil con nota, fecha y minutos
+  GET  /api/favoritos       titulos guardados en Mi lista
+  POST /api/favorito        guarda o quita un titulo de Mi lista
 
-Los 4 CSV NO se incluyen en la entrega. LectorCSV los genera en data/
-la primera vez que se ejecuta Main, Prueba o PracticaID3, a partir de
-los datos incrustados en la propia clase (UTF-8, separador ';' y
-salto '\n'). Todo el codigo y los datos generados son ASCII puro, sin
-tildes ni caracteres especiales: los mensajes se leen igual en cualquier
-PC, incluso con un NetBeans sin configurar. La tilde de "si" se acepta
-en esCierto mediante el escape \u00ed, sin escribirla en el codigo.
+Endpoints antiguos que se conservan para auditoria:
+  GET  /api/estado          metricas y arbol J48 actuales
+  GET  /api/usuarios        lista de usuarios
+  GET  /api/peliculas       lista de peliculas
+  GET  /api/interacciones   lista de interacciones
+  GET  /api/preferencias    preferencias derivadas
+  GET  /api/sugerencias     ranking del Recomendador
+  POST /api/recomendar      decision del arbol manual + pasos
+  POST /api/j48             prediccion y distribucion de clases
+  POST /api/reset           borra los CSV y regenera los originales
 
-El archivo .gitignore excluye build/, dist/, nbproject/private/,
-nbbuild/, nbdist/, .nb-gradle/, data/*.csv, archivos .class, *.lnk y
-archivos del sistema. Asi no se suben generados ni la ruta local
-C:\Users\sanhu.
-Si esos directorios ya estaban versionados, hay que quitarlos del indice
-con: git rm --cached -r build nbproject/private
+La interfaz simula una SPA de React con router hash y vistas separadas:
+   #/                 portada cinematografica, sin formulario embebido
+   #/registro         vista propia de registro, sin contrasena
+   #/inicio           Inicio con Top 10, "Popular ahora" y "Para ti"
+   #/explorar         catalogo filtrado por edad; ?q=&genero=&clasificacion=&anio=
+   #/favoritos        Mi lista desde guardado_favoritos
+   #/historial        peliculas vistas con nota, fecha y minutos
+   #/perfil           resumen del perfil
+   #/pelicula/:id     ficha compartible, en su propia URL
 
-Tamano y md5 de los 4 CSV generados:
-   usuarios.csv       114 B / f855c6c9102c
-   peliculas.csv    1.978 B / 41252319b209
-   preferencias.csv   509 B / 980961f5918a
-   interacciones.csv 32.856 B / 3d112d0abf85
+Hay guardia de ruta: sin perfil en localStorage se vuelve a #/registro.
+El header es fijo, marca la seccion activa y permite cambiar de perfil.
+Las cargas usan skeletons y los avisos usan toasts, no alertas de JS.
+Los posters son SVG generados en JS como data URI segun genero, anio y
+titulo: referencias visuales sin JPG, PNG ni internet, en ASCII puro.
 
-interacciones.csv tiene 1000 filas (id_interaccion 1 a 1000): las 28
-originales mas 972 generadas con semilla fija 20260320L, asi que
-siempre sale el mismo archivo. Usuario 4 sin interacciones (cold start)
-y usuario 1 con sus 5 originales (actor favorito Tom Hanks).
-Si los archivos ya existen, se respetan y no se sobrescriben.
+Flujo: registro sin contrasena, sesion simple en localStorage, Inicio con
+"Popular ahora" y "Para ti", Explorar con busqueda y filtros en la URL,
+Mi lista, Historial, Mi perfil y ficha con "Ya la vi" y Guardar en Mi lista.
+Cada nota guardada reescribe los CSV, recalcula preferencias y reentrena
+J48, asi que las recomendaciones cambian de verdad. El nombre del perfil
+se guarda en perfiles_web.csv sin tocar la cabecera de usuarios.csv.
+La evaluacion J48 se calcula sobre las 1000 filas originales, asi que las
+acciones del website no cambian el arbol 5/3/2 ni los 161/200.
+El servidor y los archivos de web/ imprimen y contienen solo ASCII.
 
-Sistema completo (15 clases)
-   Arbol manual fijo con Ruta 2 corregida.
-   Recomendador: ranking y cold start con populares aptas para la edad.
-   RepositorioStreamFlix: FK, PK duplicadas, minimo 2 positivas para
-   época y pais, desempate alfabetico, fecha_calculo conservada.
-   La PK duplicada se detecta con un Set<Integer>, no con busqueda O(n^2).
-   Salida: 21 nodos, 11 hojas, actor favorito del usuario 1 = Tom Hanks.
-
-PracticaID3 (1 clase, dentro del mismo proyecto)
-   Lee los 1000 CSV a traves de RepositorioStreamFlix (y los genera si
-   faltan), deriva los 5 predictores y entrena ID3 con ganancia simple.
-   Imprime 51 nodos / 31 hojas, el arbol podado de 14 / 10 y comprueba
-   que las predicciones son identicas. Divide 800/200 con predictores
-   de prueba calculados solo con entrenamiento: 671/800 y 161/200.
-   La etiqueta sale de Interaccion.esPositiva(), igual que Preferencias.
-   Parada: entropia 0 o mejor ganancia 0. No imprime razon de ganancia.
-
-El proyecto compila con javac --release 17 -encoding UTF-8 y ejecutan
-las tres clases con main: streamflix.Main, streamflix.Prueba y
-streamflix.PracticaID3. Las tres salen con exit=0 y salida 100% ASCII.
-
-Revision de buenas practicas aplicada sin cambiar ninguna cifra:
-- Fail fast con Objects.requireNonNull en fechas, nombres, genero,
-  clasificacion, descripcion y ramas de NodoDecision, ademas de la ruta
-  de los CSV y el usuario de Recomendador.
-- Minimizada la API: eliminados los getters booleanos duplicados
-  getVisto() y getGuardadoFavoritos(); quedan isVisto() e
-  isGuardadoFavoritos(), que son la forma idiomatica de Java.
-- COL_OBJETIVO se deriva de CABECERA.length - 1, para que no se
-  desincronice si cambia el numero de columnas.
-- Umbrales repetidos convertidos en constantes con nombre: EDAD_NINO,
-  EDAD_ADOLESCENTE, DURACION_CORTA, DURACION_MEDIA, ANIO_MODERNO y
-  ANIO_RECIENTE.
-- toLowerCase(Locale.ROOT) en PracticaID3, igual que en el resto del
-  codigo para que el resultado no dependa del locale del equipo.
-- Comentario de la etiqueta ID3 corregido: dice explicitamente que se
-  usa Interaccion.esPositiva() (visto y calificacion 4 o 5).
-- Eliminada la validacion redundante de llaves foraneas en Main y
-  Prueba: RepositorioStreamFlix.cargarTodo() ya la hace una sola vez.
-- Main usa System.exit(1) si falla la carga de los CSV, en lugar de
-  devolver exit=0 como si nada hubiera pasado.
-Estas mejoras no anaden fuentes: siguen siendo 16 clases Java.
-
-Ronda adicional de mejoras de codigo (sin tocar las cifras del ID3):
-- LectorCSV incluye la causa en los cuatro cargar...: el mensaje dice
-  "dato invalido (mensaje de la excepcion)" y se pasa la excepcion
-  original como causa.
-- Prueba ya no solo imprime: usa fallos, verificar(caso, esperado, real)
-  y System.exit(1) si falla algo. Los 20 casos esperados pasan,
-  incluidos los cuatro casos del cold start de Carlos.
-- ArbolDecision.evaluarLeaveOneOut() calcula accuracy, precision,
-  recall y F1 con la clase anidada Metricas. Recorre las 1000
-  interacciones y calcula el perfil de cada fila SIN esa fila.
-  Resultado real del arbol manual: VP=352, FP=181, FN=44, VN=423;
-  Accuracy=0.7750, Precision=0.6604, Recall=0.8889, F1=0.7578.
-  El F1=0.683 del avance 1 es la meta teorica de 0.72 de precision y
-  0.65 de recall, no una medicion sobre el dataset. La precision
-  medida (0.6604) queda por debajo de esa meta y se reporta tal cual.
-- Codigo muerto eliminado: tieneAfinidadEpoca, tieneAfinidadCasa,
-  promedioPorCasa, promedioPorEpoca, esMenorDe, getHistorial,
-  setCalificacion, registrarVista, marcarFavorito y sumarVista.
-  Interaccion es ahora inmutable.
-- Un solo comparador de favoritos: Preferencias.ordenarGrupos es la
-  unica implementacion y RepositorioStreamFlix.gruposOrdenados delega.
-- Un solo historial por usuario: Usuario ya no guarda una copia; la
-  fuente es RepositorioStreamFlix.interaccionesDeUsuario.
-- Recomendador precalcula un Map<Integer, Double> con el promedio de
-  cada pelicula, en vez de recalcularlo dentro del comparador.
-- Llaves foraneas validadas una sola vez, al final de cargarTodo().
-- fecha_calculo se conserva: calcularDesde no la sobrescribe con la
-  fecha del sistema cuando recalcula los favoritos.
-- Los paises usados como clave en paisFavorito se normalizan con
-  toLowerCase(Locale.ROOT) y se comparan con equalsIgnoreCase.
-No hay 17 fuente: las clases anidadas Perfil y Metricas viven dentro
-de ArbolDecision.java. Las cifras del ID3 siguen siendo 0.9686,
-396/604, 51/31, poda 14/10, 832/1000, 671/800 y 161/200.
-
-Nota sobre el numero de clases: avance 1 y diapositiva 8 dicen
-"15 clases" porque describen el PRIMER avance. El codigo final tiene
-16 al incorporar PracticaID3. Es un estado historico, no un error.
-
-Proyectos auxiliares eliminados: Practica_ID3, Practica_ID3_StreamFlix
-y StreamFlix_Simple. El ejemplo con Descuento no forma parte de la entrega.
-
-Entregables versionados en docs/ (copia exacta de los del escritorio):
-  Avance_Entregable_actualizado.odt, Avance_2_Entropia_ID3.odt,
-  StreamFlix_Primer_Avance.pptx, arbol_decision_streamflix.png
-  (Figura 5), arbol_id3_streamflix.png (Figura 1),
-  diagrama_clases_streamflix.png (Figura 6),
-  Revision_arbol_ID3_StreamFlix.txt y Version_definitiva_StreamFlix.txt.
-  Asi el revisor puede comprobarlos desde el repo. El TXT de revision
-  lleva un encabezado "VERSION VIGENTE": sus menciones a 10 filas son
-  solo cifras descartadas, no el dataset usado.
-  StreamFlix.rar en el escritorio es un paquete antiguo de las 21:14
-  del 21 nov; no es la version final y no forma parte de la entrega.
+Ejecucion:
+  java --add-opens java.base/java.lang=ALL-UNNAMED -cp "$salida;lib;$libs" streamflix.ServidorWeb
+Url: http://localhost:8080. Ctrl+C detiene el servidor.
 
 
-6. PRUEBAS Y COMPROBACIONES
+6. PROYECTO JAVA UNICO
 ------------------------------------------------------------
+17 fuentes en src\streamflix:
+  ArbolDecision.java, Clasificacion.java, Condicion.java, Epoca.java,
+  Genero.java, Interaccion.java, LectorCSV.java, Main.java,
+  NodoDecision.java, Pelicula.java, PracticaJ48.java, Preferencias.java,
+  Prueba.java, Recomendador.java, RepositorioStreamFlix.java,
+  ServidorWeb.java y Usuario.java.
 
-- Compilacion: 16 fuentes, javac --release 17 -encoding UTF-8, exit=0.
-  Repetida tras los arreglos de esCierto, PK con Set, etiqueta ID3,
-  las mejoras de buenas practicas (validaciones y constantes) y la
-  ronda adicional de mejoras de codigo.
-- Ejecucion: Main, Prueba y PracticaID3, exit=0, sin bytes > 127;
-  las cifras siguen siendo las mismas (0.9686, 51/31, 14/10, 832/1000,
-  671/800 y 161/200).
-- CSV: generados dos veces con md5 identico; data/ se entrega vacia y
-  no hay ningun .csv dentro de la carpeta del proyecto.
-- PracticaID3: 1000 filas, 396/604, H=0.9686, raiz coincide_genero,
-  51 nodos / 31 hojas y 14 / 10 tras poda, 832/1000 aciertos,
-  671/800 en tren y 161/200 en prueba (predictores solo con tren).
-- Casos nuevos: con valores no vistos predecir() devuelve la clase
-  mayoritaria del grupo (No recomendar en la raiz), sin excepcion.
-- RepositorioStreamFlix: usuario 4 sin positivas -> epoca y pais empty;
-  gruposOrdenados con 1 positiva -> descartado; con 2 -> aceptado.
-- Usuario sin interacciones evaluado por ArbolDecision sin excepcion.
-- Figura 5 del avance 1: 10 preguntas, 7 hojas No y 4 Recomendar,
-  igual que el texto y el arbol de 21 nodos / 11 hojas.
-- Figura 1 del avance 2: PNG del escritorio incrustado en el ODT;
-  el PDF resultante tiene 5 paginas y el pie de figura es correcto.
-- Figura 6 del avance 1: PNG del escritorio incrustado en el ODT;
-  el PDF resultante tiene 8 paginas y las relaciones coinciden con
-  el codigo (Usuario a Interaccion, calcularDesde con dos argumentos,
-  fecha: LocalDate y lineas unidas a los bordes de las clases).
-- Correcciones del Avance 1 verificadas en el XML: tabla de
-  preferencias de 5 columnas sin "Calculada", sin "Accion" ni
-  "Misterio", U02 con P05 en lugar de P04, caso borde con U02,
-  duracion solo en menores de 13 y frases de Main y Clasificacion
-  acordes al codigo.
-- PPTX: ZIP integro, 9 slides + 9 notas, slide 6 usa la Figura 5.
-  Queda intacto, incluida la portada; no se modifico por decision
-  del proyecto.
-- Auditoria total: comprobaciones sobre ODT, PPTX, codigo, CSV,
-  ASCII, imagenes e inventario, todas correctas.
-- Documentacion de las 112 filas sin calificacion (44.6 % / 55.4 %)
-  en el ODT, el LEEME.txt, el TXT de revision y este inventario.
-- Limitaciones verificadas desde los CSV: 7 usuarios con historial,
-  19 peliculas, 110 pares repetidos (max 26), regla 831/1000 y
-  39/32 infracciones de edad contando solo filas vistas (44/41 con
-  todas). Estan en la seccion 11 del ODT, el LEEME, el TXT de
-  revision y este inventario.
-- .gitignore presente: ni build/, dist/, nbproject/private/ ni los CSV
-  generados se incluyen en el repositorio.
-- Los 8 entregables estan copiados en docs/ y son byte a byte los
-  mismos que los del escritorio; el revisor puede abrirlos en GitHub.
-  LEEME.txt (8.014 B) tambien documenta el ejemplo didactico y los
-  titulos y actores del catalogo.
+Clases ejecutables: Main, Prueba, PracticaJ48 y ServidorWeb.
+Weka 3.8.6 y sus dependencias estan en lib/: weka.jar, bounce-0.18.jar,
+core.jar, arpack_combined.jar y mtj.jar. nbproject/project.properties ya
+trae el classpath y run.jvmargs=--add-opens java.base/java.lang=ALL-UNNAMED.
+
+Los 4 CSV NO se incluyen. LectorCSV los genera en data/ la primera vez
+que se ejecuta Main, Prueba, PracticaJ48 o ServidorWeb. Todo el codigo
+Java, la salida Java, LEEME.txt, los TXT de docs/ y los archivos de web/
+son ASCII puro. La tilde de "si" en esCierto se acepta con \u00ed.
+
+.gitignore excluye build/, dist/, nbproject/private/, data/*.csv, .class,
+*.lnk y archivos del sistema. No se suben generados ni rutas locales.
 
 
-7. LO QUE DELIBERADAMENTE NO SE INCLUYO
+7. COMPROBACIONES VIGENTES
 ------------------------------------------------------------
+- javac --release 17 -encoding UTF-8 compila las 17 fuentes.
+- verificar_cifras.py: 26/26 cifras J48 coinciden; salida ASCII; sin
+  avisos de Weka ni trazas de excepcion.
+- auditoria_total.py: 111/111 verificaciones OK (fuentes, ASCII, Weka,
+ PracticaJ48, Prueba, LEEME, web, jars, compilacion, ejecucion y 0 CSV).
+- probar_usuario_web.ps1: todas las comprobaciones http pasaron (registro,
+  perfil, populares por edad y vistas, recomendadas, "Ya la vi", cambio de
+  recomendaciones, ficha, persistencia del nombre y reset). El estado
+  inicial y final siguen siendo 1000 interacciones y J48 161/200.
+- Los CSV se generan de forma determinista; no hay ningun .csv dentro de
+  la carpeta del proyecto.
+- PPTX: ZIP integro, 9 slides + 9 notas, sin modificaciones.
+- Figura 1 regenerada con el arbol J48 guiado de 5 nodos y 3 hojas.
 
-- Razon de ganancia como criterio oficial (la guia pide ganancia simple).
-  Queda como observacion en la seccion 9.
-- Division entrenamiento/prueba: YA IMPLEMENTADA, 800/200 con perfil de
-  prueba calculado solo con entrenamiento. Queda como trabajo futuro
-  solo la matriz de confusion.
-- Weka, C4.5 u otro software externo.
-- Archivos CSV dentro de la entrega.
+
+8. ESTADO DE ENTREGA
+------------------------------------------------------------
+- StreamFlix.zip / paquetes anteriores: NO regenerados. Se entrega solo
+  el codigo fuente, por decision del proyecto.
+- Git: cambios SIN commitear y SIN push. No se hace commit ni ZIP sin
+  autorizacion explicita.
+- Los scripts .py/.ps1 de AppData\Local\Temp\opencode son herramientas
+  de verificacion; no son entregables.
+
+
+9. LO QUE DELIBERADAMENTE NO SE INCLUYE
+------------------------------------------------------------
+- C4.5 programado desde cero: la guia pide usar Weka/J48.
+- Archivos CSV en la entrega.
 - Proyectos Java auxiliares.
-
-Los scripts .py en AppData\Local\Temp\opencode son solo herramientas
-de edicion; no son entregables. El respaldo del avance 2 de 10 filas
-esta fuera del escritorio, en esa misma carpeta temporal.
-
-Archivo auxiliar en el escritorio:
-  Revision_arbol_ID3_StreamFlix.txt (7.971 B, ASCII puro). Explica la
-  revision del arbol con 1000 registros: reglas de derivacion, ganancias,
-  arbol completo y podado, 832/1000, 671/800, 161/200, las 112 filas sin
-  calificacion, limitaciones del dataset, valores no vistos y cifras
-  descartadas. Lleva el encabezado VERSION VIGENTE para que no se
-  confunda con la explicacion antigua de 10 filas. Es solo informativo:
-  no modifica codigo ni cifras.
-
+- Despliegue web externo: la app es local, en localhost.
 
 CONCLUSION
 ------------------------------------------------------------
-Con poda y evaluacion 800/200 ya incluidas, esta es la version
-definitiva de todo. Solo quedaria fuera C4.5/Weka, que la guia no pide.
+Con J48/Weka, catalogo real y app web tipo Netflix, esta es la version
+vigente del entregable. El modelo y sus cifras permanecen intactos bajo
+la interfaz.

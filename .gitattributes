@@ -1,0 +1,10 @@
+# Archivos binarios: Git no debe convertir sus saltos de linea
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pptx binary
+*.odt binary
+*.jar binary
+*.class binary

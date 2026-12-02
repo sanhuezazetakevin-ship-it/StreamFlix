@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StreamFlix SENATI</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <a class="skip-link" href="#vista">Saltar al contenido</a>
+  <div id="app" class="app">
+    <header id="cabecera" class="barra" hidden>
+      <a class="marca pequena" href="#/inicio" aria-label="Inicio de StreamFlix">STREAM<span>FLIX</span></a>
+      <nav aria-label="Navegacion principal">
+        <a id="nav-inicio" class="nav" href="#/inicio">Inicio</a>
+        <a id="nav-explorar" class="nav" href="#/explorar">Explorar</a>
+        <a id="nav-favoritos" class="nav" href="#/favoritos">Mi lista</a>
+        <a id="nav-historial" class="nav" href="#/historial">Historial</a>
+        <a id="nav-perfil" class="nav" href="#/perfil">Mi perfil</a>
+      </nav>
+      <div class="barra-derecha">
+        <span id="saludo" class="saludo-chip"></span>
+        <button id="cambiar" class="boton-suave" type="button">Cambiar perfil</button>
+      </div>
+    </header>
+
+    <main id="vista" class="vista" tabindex="-1"></main>
+
+    <footer id="pie" class="pie-app" hidden>
+      <div class="pie-contenido">
+        <span class="marca pequena">STREAM<span>FLIX</span></span>
+        <p>Motor hibrido de recomendacion: Arbol de Decision Manual (Ruta 2) + Weka J48 (C4.5) &middot; SENATI 2026</p>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="posters.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+GUIA DE MANTENIMIENTO Y MEJORAS - STREAMFLIX
+============================================================
+Fecha: 28 de noviembre de 2026
+Publico: companero que vaya a continuar el proyecto
+
+Este documento explica como esta armado StreamFlix y donde se toca el
+codigo para agregar mejoras. No es un informe academico: es una guia de
+trabajo. El inventario de entregables esta en Version_definitiva_StreamFlix.txt
+y las instrucciones de uso estan en LEEME.txt.
+
+
+1. REGLAS QUE NO SE PUEDEN ROMPER
+------------------------------------------------------------
+- Un solo proyecto Java en C:\Users\sanhu\Desktop\StreamFlix.
+  Clase principal: streamflix.Main. No hay Maven, npm ni build externo.
+- Todo codigo Java, toda salida por consola, LEEME.txt, los TXT de docs/
+  y los tres archivos de web/ son ASCII puro. Sin acentos, sin enie,
+  sin emojis y sin caracteres unicode.
+- No se entregan archivos .csv. LectorCSV los genera en data/ al ejecutar.
+  El servidor usa su propio directorio de datos cuando recibe un argumento.
+- No se entregan ZIP. No se hace commit ni push sin autorizacion.
+- No tocar docs/StreamFlix_Primer_Avance.pptx (sta intacto).
+- No cambiar PracticaJ48.java, ArbolDecision.java, Recomendador.java ni
+  RepositorioStreamFlix.java salvo autorizacion. Las cifras deben seguir
+  siendo: H=0.9686, arbol 5 nodos / 3 hojas / profundidad 2,
+  entrenamiento 670/800, prueba 161/200, validacion cruzada 670/800.
+- Los endpoints CRUD antiguos se conservan porque auditoria_total.py los
+  revisa. Agregar endpoints nuevos esta bien; borrar los viejos, no.
+- Sin dependencias de internet: los posters son SVG generados en JS.
+
+
+2. COMO ARRANCAR
+------------------------------------------------------------
+Opcion A, NetBeans: abrir la carpeta del proyecto y F6 (streamflix.Main).
+Para J48: Run File sobre PracticaJ48.java (Shift+F6).
+
+Opcion B, PowerShell desde la carpeta del proyecto:
+
+  $javac = "C:\Program Files\Java\jdk-24\bin\javac.exe"
+  $libs = "lib\weka.jar;lib\bounce-0.18.jar;lib\core.jar;" +
+          "lib\arpack_combined.jar;lib\mtj.jar"
+  $salida = "$env:TEMP\sf-clases"
+  $fuentes = Get-ChildItem src\streamflix\*.java |
+             Select-Object -ExpandProperty FullName
+  New-Item -ItemType Directory -Force $salida | Out-Null
+  & $javac --release 17 -encoding UTF-8 -cp $libs -d $salida $fuentes
+
+Ejecutar la practica:
+
+  java --add-opens java.base/java.lang=ALL-UNNAMED -cp "$salida;lib;$libs" streamflix.PracticaJ48
+
+Ejecutar la app web:
+
+  java --add-opens java.base/java.lang=ALL-UNNAMED -cp "$salida;lib;$libs" streamflix.ServidorWeb
+
+La web queda en http://localhost:8080. Para elegir otro directorio de CSV:
+
+  java --add-opens java.base/java.lang=ALL-UNNAMED -cp "$salida;lib;$libs" streamflix.ServidorWeb ruta\a\datos
+
+Weka 3.8.6 necesita --add-opens con JDK 17 o superior. Ya esta configurado
+en nbproject/project.properties como run.jvmargs.
+
+IMPORTANTE: cambiar un .java exige recompilar y REINICIAR el servidor.
+Cambiar web/index.html, web/app.js o web/estilo.css solo exige recargar
+el navegador con Ctrl+F5.
+
+
+3. MAPA DE CARPETAS
+------------------------------------------------------------
+  src/streamflix/       17 clases Java, explicadas en la seccion 5.
+  web/index.html        Shell de la SPA: cabecera, vista, toast.
+  web/app.js            Router hash, vistas, filtros, posters SVG.
+  web/estilo.css        Diseno completo y media queries.
+  lib/                  weka.jar, bounce-0.18.jar, core.jar,
+                        arpack_combined.jar, mtj.jar. No modificar.
+  nbproject/            Configuracion de NetBeans.
+  docs/                 Informes TXT, ODT, PNG y el PPTX intacto.
+  LEEME.txt             Instrucciones de uso.
+  data/                 Se crea al ejecutar Main. No se entrega.
+
+Los scripts de verificacion (auditoria_total.py, verificar_cifras.py y
+probar_usuario_web.ps1) viven en %TEMP%\opencode y NO son parte de la
+entrega. Sirven para validar antes de mostrar el proyecto.
+
+
+4. MODELO DE DATOS
+------------------------------------------------------------
+LectorCSV crea cuatro CSV deterministas con estas cabeceras exactas:
+
+  usuarios.csv
+    id_usuario;edad;pais
+
+  peliculas.csv
+    id_pelicula;titulo;genero;duracion_min;clasificacion;anio;
+    pais_origen;casa_productora;idioma_original;actores
+
+  interacciones.csv
+    id_interaccion;id_usuario;id_pelicula;calificacion;fecha;
+    visto;minutos_vistos;guardado_favoritos;veces_vista
+
+  preferencias.csv
+    id_usuario;genero_favorito;genero_secundario;idioma_favorito;
+    actor_favorito;fecha_calculo
+
+No cambiar nombres de columnas ni agregar columnas: PracticaJ48 y los
+scripts de auditoria leen esas posiciones.
+
+Detalles que suelen confundir:
+- Hay 1000 interacciones originales (ids 1..1000). 800 entrenan y
+  200 prueban. Las filas que crea la web tienen id > 1000.
+- Interaccion es inmutable. Para cambiar una interaccion hay que crear
+  un objeto nuevo y reemplazarlo en la lista (ver verJson y favoritoJson).
+- calificacion=0 significa "sin nota". Un favorito sin nota guarda
+  visto=false, minutos=0, veces=0 y guardado_favoritos=true.
+- El servidor escribe perfiles_web.csv (derivado) para recordar el nombre
+  del perfil web sin tocar la cabecera de usuarios.csv.
+- Mi lista NO necesita un CSV nuevo: usa guardado_favoritos.
+
+
+5. ARQUITECTURA JAVA
+------------------------------------------------------------
+  Clase                    Rol principal / donde tocar
+  -----------------------  ---------------------------------------------
+  Main.java                Genera los CSV y corre el flujo de consola.
+  Prueba.java              Verificaciones del arbol manual y J48.
+  PracticaJ48.java         Construye el dataset, divide 800/200, entrena
+                           J48, evalua y hace validacion cruzada. NO TOCAR.
+  LectorCSV.java           Lectura/escritura de los cuatro CSV y datos
+                           base de las 19 peliculas.
+  RepositorioStreamFlix    Carga entidades y valida llaves foraneas.
+                           NO TOCAR.
+  Usuario.java             Perfil basico: id, edad, pais.
+  Pelicula.java            Catalogo y esAptaPara(edad).
+  Interaccion.java         Entidad inmutable de interaccion.
+  Preferencias.java        Calcula genero/idioma/actor favorito desde
+                           el historial.
+  Genero.java, Clasificacion.java, Epoca.java, Condicion.java,
+  NodoDecision.java        Apoyo del arbol manual.
+  ArbolDecision.java       Recomendacion explicable con recomendar() y
+                           explicar(). NO TOCAR.
+  Recomendador.java        Ordena peliculas para un usuario. NO TOCAR.
+  ServidorWeb.java         Servidor HTTP del JDK, endpoints, CSV y modelo.
+
+ServidorWeb.java tiene tres zonas bien separadas:
+- recargar(), guardarCambios(), construirModelo(): estado y persistencia.
+- enrutar(): tabla de endpoints.
+- metodos *Json(): construccion manual de JSON con el helper j().
+  No hay libreria JSON; las comillas se escapan con j(String).
+
+
+6. BACKEND: ENDPOINTS
+------------------------------------------------------------
+Todos responden JSON excepto los archivos estaticos y los errores.
+
+  GET  /                   index.html
+  GET  /app.js             frontend
+  GET  /estilo.css         estilos
+
+  GET  /api/estado         metricas J48 y arbol impreso
+  GET  /api/usuarios       lista de usuarios
+  GET  /api/peliculas      lista de peliculas
+  GET  /api/interacciones  lista de interacciones
+  GET  /api/preferencias   preferencias derivadas
+  GET  /api/sugerencias?id_usuario=...   ranking del Recomendador
+  POST /api/recomendar     id_usuario, id_pelicula -> decision + pasos
+  POST /api/j48            id_usuario, id_pelicula -> prediccion + clases
+
+  POST /api/registrar      nombre, edad, pais -> id del perfil
+  GET  /api/perfil         id_usuario -> nombre, vistas, generos
+  GET  /api/catalogo       id_usuario -> 19 peliculas con vistas,
+                           promedio, color y favorito
+  GET  /api/pelicula       id_pelicula, id_usuario -> ficha + favorito
+  GET  /api/populares      id_usuario, limite, imagenes -> mas vistas y
+                           mejor promedio, aptas por edad
+  GET  /api/recomendadas   id_usuario, limite -> "Para ti"
+  POST /api/ver            id_usuario, id_pelicula, nota (1..5)
+  GET  /api/historial      id_usuario -> vistas con nota y fecha
+  GET  /api/favoritos      id_usuario -> Mi lista
+  POST /api/favorito       id_usuario, id_pelicula, guardar=si|no
+
+  POST /api/usuario/guardar      CRUD antiguo, conservado para auditoria
+  POST /api/usuario/eliminar
+  POST /api/pelicula/guardar
+  POST /api/pelicula/eliminar
+  POST /api/interaccion/guardar
+  POST /api/interaccion/eliminar
+  POST /api/reset                regenera los CSV originales
+
+Para agregar un endpoint:
+1. Agregar la linea en enrutar() con metodo y ruta exactos.
+2. Escribir un metodo privado que reciba Map<String,String> p.
+3. Leer parametros con texto(p, clave), entero(p, clave) o
+   booleano(p, clave). Nunca confiar en que el parametro existe.
+4. Construir el JSON con StringBuilder y j() para todo texto.
+5. Si cambia datos, llamar a guardarCambios().
+6. Agregar una prueba en probar_usuario_web.ps1 y actualizar la tabla
+   anterior y LEEME.txt.
+
+Concurrencia: los cambios se protegen con el objeto cerrojo. Servir
+archivos usa servirArchivo() y solo acepta [A-Za-z0-9._-] en el nombre.
+
+La evaluacion J48 del servidor se calcula sobre las 1000 filas originales
+(FILAS_J48_ORIGINALES en ServidorWeb.java). Por eso guardar un favorito
+no mueve las cifras. No quitar ese filtro.
+
+
+7. FRONTEND: SPA SIN FRAMEWORK
+------------------------------------------------------------
+index.html tiene solo tres contenedores: #cabecera, #vista y #toast.
+Todo lo demas se dibuja desde app.js.
+
+Router hash (la ruta se lee antes del "?"):
+
+  #/                  portada con acceso al registro
+  #/registro          formulario de perfil, sin contrasena
+  #/inicio            Top 10, "Popular ahora" y "Para ti"
+  #/explorar          catalogo + filtros por query string
+  #/favoritos         Mi lista
+  #/historial         peliculas vistas
+  #/perfil            resumen del perfil
+  #/pelicula/:id      ficha compartible
+
+Si no hay perfil en localStorage, las rutas internas vuelven a #/registro.
+La clave es streamflix_perfil. Ojo: leerPerfil() se ejecuta una sola vez
+al cargar app.js; si cambias localStorage a mano, recarga la pagina.
+
+Funciones de app.js (en este orden):
+
+  leerPerfil, esc, post, get, ir, rutaActual, parametrosRuta, toast,
+  esApta, color, partirTitulo, arteGenero, posterSvg, esqueleto,
+  conSkeleton, tarjetaHtml, enlazarTarjetas, actualizarNav, renderizar,
+  renderLanding, renderRegistro, renderInicio, renderExplorar,
+  renderFavoritos, renderHistorial, renderPerfil, renderFicha.
+
+Convenciones del frontend:
+- JavaScript estilo ES5 (var, function). Sin import, sin npm, sin React
+  real: se simula su estructura con vistas separadas.
+- esc() antes de meter cualquier dato del servidor en innerHTML.
+- get()/post() ya lanzan Error si json.error o si el HTTP no es OK.
+- conSkeleton(vista, promesa, dibujar) muestra skeletons y dibuja al
+  resolver. Es el punto donde se puede agregar un estado de error.
+- enlazarTarjetas(contenedor) abre la ficha por data-pelicula con
+  clic, Enter y Espacio. Reutilizarlo en vistas nuevas.
+- actualizarNav(ruta) marca la clase activa; las fichas cuentan como
+  Inicio y las rutas con query se comparan sin la query.
+- filtros de Explorar: q, genero, clasificacion, anio. Se escriben en
+  location.hash con encodeURIComponent y se leen con parametrosRuta().
+- Los posters son data URI SVG generados por posterSvg(): paleta por
+  genero, arte por genero en arteGenero(), titulo partido en lineas.
+  No agregar JPG, PNG ni URLs externas.
+
+CSS: bloques principales en este orden: base, cabecera, landing,
+registro, hero, tarjetas y posters, ficha, perfil, filtros, lista,
+historial, responsive (980px y 760px) y prefers-reduced-motion.
+Usar las variables --rojo, --borde y --suave antes que colores sueltos.
+
+
+8. PIPELINE DE RECOMENDACION
+------------------------------------------------------------
+1. El perfil se registra sin contrasena y se guarda en localStorage.
+2. Preferencias.calcularDesde(historial, catalogo) deriva genero e
+   idioma favoritos y actor favorito. Un genero necesita al menos
+   MINIMO_INTERACCIONES_AFINIDAD positivas para contar.
+3. ArbolDecision.recomendar(usuario, pelicula) aplica reglas explicables
+   (coincidencia de genero, actor favorito, duracion infantil, edad).
+   explicar() devuelve los pasos y lo usa /api/recomendar.
+4. Recomendador.recomendar(usuario, limite) ordena el catalogo apto y
+   quita las peliculas ya vistas. Lo consume /api/recomendadas.
+5. PracticaJ48 entrena el arbol aprendido con Weka sobre 1000 filas:
+   800 entrenamiento y 200 prueba, con semilla fija. Es el modelo
+   academico; NO se reentrena con las filas que crea la web.
+6. "Ya la vi" si cambia el historial real: escribe interacciones.csv,
+   recalcula preferencias y vuelve a construir el modelo del servidor.
+   Por eso "Para ti" cambia, pero las cifras J48 no se mueven.
+
+
+9. PRUEBAS Y VERIFICACION
+------------------------------------------------------------
+Antes de dar por terminada una mejora ejecutar, desde la carpeta del
+proyecto y con el puerto 8080 LIBRE:
+
+  python %TEMP%\opencode\auditoria_total.py
+  python %TEMP%\opencode\verificar_cifras.py
+  powershell -NoProfile -ExecutionPolicy Bypass -File ^
+    %TEMP%\opencode\probar_usuario_web.ps1
+
+Esperado:
+- auditoria_total.py: 111/111 verificaciones OK.
+- verificar_cifras.py: 26/26, "Todas las cifras J48 coinciden".
+- probar_usuario_web.ps1: termina con "PRUEBA APP USUARIO COMPLETA: OK".
+  Levanta su propio servidor con datos temporales y lo apaga al final.
+
+Si el puerto 8080 esta ocupado, probar_usuario_web.ps1 falla a proposito:
+detener primero el ServidorWeb que este corriendo.
+
+Comprobacion rapida de ASCII y de archivos prohibidos:
+
+  foreach ($f in @("LEEME.txt","docs\Tu_archivo.txt","web\app.js")) {
+    $b = [IO.File]::ReadAllBytes($f)
+    "$f : $(@($b | Where-Object { $_ -ge 128 }).Count) bytes no ASCII"
+  }
+  Get-ChildItem -Recurse -Filter *.csv -File
+  Get-ChildItem -Recurse -Filter *.zip -File
+  git status --short
+
+El resultado esperado es 0 bytes no ASCII, 0 CSV, 0 ZIP y ningun commit
+ni push nuevo.
+
+
+10. RECETAS PARA MEJORAS CONCRETAS
+------------------------------------------------------------
+A) Explicar por que se recomienda una pelicula
+   Backend ya listo: POST /api/recomendar devuelve decision y pasos.
+   En renderFicha(), pedir tambien /api/recomendar con id_usuario e
+   id_pelicula y pintar los pasos en una lista. Sin tocar Java.
+
+B) Sesion validada al cargar
+   En renderizar(), antes de las vistas internas, pedir /api/perfil con
+   perfil.id. Si da error, borrar localStorage, poner perfil=null e
+   ir("/registro"). Hacerlo una sola vez por carga para no saturar.
+
+C) Vista 404 y boton Reintentar
+   Agregar un renderNoEncontrado(vista) y una rama final en renderizar().
+   En conSkeleton(), capturar el catch de la promesa y mostrar un boton
+   que vuelva a ejecutar la vista correspondiente.
+
+D) Accesibilidad AA
+   Agregar un skip link antes de #cabecera que apunte a #vista.
+   Dar aria-live="polite" a #toast y aria-label a los enlaces .nav.
+   Ya hay navegacion por teclado en enlazarTarjetas(); solo falta
+   reforzar :focus-visible en estilo.css.
+
+E) Ordenar y paginar Explorar
+   Extender parametrosRuta() con orden y pagina, ordenar el array aptas
+   antes de mapear tarjetas y mostrar controles en el form de filtros.
+   Todo sigue en la URL. No requiere backend.
+
+F) Agregar un endpoint nuevo
+   Seguir los seis pasos de la seccion 6 y dejar los CRUD antiguos.
+   Actualizar tambien probar_usuario_web.ps1, LEEME.txt y
+   Version_definitiva_StreamFlix.txt en la misma entrega.
+
+
+11. TRAMPAS COMUNES
+------------------------------------------------------------
+- "No sale el endpoint nuevo": olvidaste reiniciar el servidor tras
+  compilar. Recompilar no basta.
+- "No aparece mi perfil al navegar": cambiaste localStorage sin recargar.
+  app.js ya guardo el perfil en memoria.
+- "El puerto 8080 esta ocupado": cerrar el java anterior antes de correr
+  probar_usuario_web.ps1 o levantar el servidor de prueba.
+- "Cambiaron las cifras": revisa que no se haya tocado PracticaJ48 ni
+  el filtro FILAS_J48_ORIGINALES de ServidorWeb.java.
+- "Aparecen caracteres raros": escribiste acentos, enie o caracteres de
+  doble byte. Todo debe ser ASCII de 0 a 127.
+- "La auditoria falla": revisa que sigan id="vista" en index.html,
+  api/registrar en app.js y --rojo en estilo.css.
+- "Mi lista no filtra por edad": favoritosJson() ya descarta titulos no
+  aptos; mantener esa comprobacion si se reescribe la vista.
+
+
+12. ESTADO DE LA ENTREGA
+------------------------------------------------------------
+Los cambios actuales estan sin commit y sin push. No hay ZIP. El PPTX del
+primer avance sigue intacto en docs/. Los CSV solo existen en directorios
+temporales de prueba, nunca dentro del proyecto.
+
+Cuando termines una mejora, deja el servidor apagado o en localhost,
+actualiza la documentacion y vuelve a correr las tres verificaciones de
+la seccion 9. Si una cifra J48 cambia, revisa el cambio antes de seguir.
